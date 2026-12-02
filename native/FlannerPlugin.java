@@ -1,8 +1,13 @@
 package ir.flicker.flanner;
 
 import android.app.Activity;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.os.Build;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -35,6 +40,8 @@ import java.util.List;
 
 @CapacitorPlugin(name = "Flanner")
 public class FlannerPlugin extends Plugin {
+
+    private static Ringtone curTone;
 
     private Context ctx() { return getContext(); }
 
@@ -251,5 +258,71 @@ public class FlannerPlugin extends Plugin {
             }
         } finally { if (c != null) c.close(); }
         call.resolve(o);
+    }
+
+    @PluginMethod
+    public void listSounds(PluginCall call) {
+        JSArray a = new JSArray();
+        try {
+            RingtoneManager rm = new RingtoneManager(ctx());
+            rm.setType(RingtoneManager.TYPE_ALARM | RingtoneManager.TYPE_NOTIFICATION);
+            Cursor c = rm.getCursor();
+            try {
+                while (c.moveToNext()) {
+                    JSObject o = new JSObject();
+                    o.put("title", c.getString(RingtoneManager.TITLE_COLUMN_INDEX));
+                    o.put("uri", rm.getRingtoneUri(c.getPosition()).toString());
+                    a.put(o);
+                }
+            } finally { c.close(); }
+        } catch (Exception e) { /* return what we have */ }
+        JSObject res = new JSObject();
+        res.put("sounds", a);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void playSound(PluginCall call) {
+        try {
+            if (curTone != null) curTone.stop();
+            String u = call.getString("uri", "");
+            boolean alarm = Boolean.TRUE.equals(call.getBoolean("alarm", false));
+            Uri uri = (u == null || u.isEmpty())
+                    ? RingtoneManager.getDefaultUri(alarm ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION)
+                    : Uri.parse(u);
+            curTone = RingtoneManager.getRingtone(ctx(), uri);
+            if (curTone != null) curTone.play();
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void stopSound(PluginCall call) {
+        try { if (curTone != null) curTone.stop(); } catch (Exception e) { /* ignore */ }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void makeChannel(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 26) { call.resolve(); return; }
+        try {
+            NotificationManager n = nm();
+            String id = call.getString("id");
+            if (id == null || n.getNotificationChannel(id) != null) { call.resolve(); return; }
+            boolean alarm = Boolean.TRUE.equals(call.getBoolean("alarm", false));
+            String u = call.getString("uri", "");
+            Uri uri = (u == null || u.isEmpty())
+                    ? RingtoneManager.getDefaultUri(alarm ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION)
+                    : Uri.parse(u);
+            NotificationChannel ch = new NotificationChannel(id, call.getString("name", id), NotificationManager.IMPORTANCE_HIGH);
+            AudioAttributes aa = new AudioAttributes.Builder()
+                    .setUsage(alarm ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+            ch.setSound(uri, aa);
+            ch.enableVibration(true);
+            if (alarm) ch.setVibrationPattern(new long[]{0, 600, 300, 600, 300, 600});
+            n.createNotificationChannel(ch);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
     }
 }
