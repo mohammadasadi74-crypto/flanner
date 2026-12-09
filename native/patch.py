@@ -63,3 +63,34 @@ for n in ('ic_launcher.xml', 'ic_launcher_round.xml'):
 os.makedirs(res + '/values', exist_ok=True)
 open(res + '/values/ic_launcher_background.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#52628C</color>\n</resources>\n')
 print('patched')
+
+# ---------------------------------------------------------------------------
+# شناسه و نسخه‌ی ثابت برنامه تا هر APK جدید «روی نسخه قبلی» نصب شود (آپدیت، نه نصب جدید)
+#   1) applicationId همیشه ir.flicker.flanner است (تغییرش یعنی برنامه‌ی دیگر)
+#   2) versionCode با هر ساخت بزرگ‌تر می‌شود (اندروید نصب نسخه‌ی کوچک‌تر یا مساوی را رد می‌کند)
+#   3) امضا همیشه با همین debug.keystore داخل مخزن انجام می‌شود (امضای متفاوت = «برنامه نصب نشد»)
+# ---------------------------------------------------------------------------
+import re
+gp = 'android/app/build.gradle'
+g = open(gp, encoding='utf8').read()
+vc = os.environ.get('VERSION_CODE', '1')
+vn = os.environ.get('VERSION_NAME', '1.0')
+assert re.search(r'applicationId\s+"ir\.flicker\.flanner"', g), 'applicationId با ir.flicker.flanner یکی نیست'
+g, n1 = re.subn(r'versionCode\s+\d+', 'versionCode ' + vc, g, count=1)
+g, n2 = re.subn(r'versionName\s+"[^"]*"', 'versionName "' + vn + '"', g, count=1)
+assert n1 == 1 and n2 == 1, 'versionCode/versionName در build.gradle پیدا نشد'
+sign = ('signingConfigs {\n'
+        '        flanner {\n'
+        '            storeFile file("${rootProject.projectDir}/../debug.keystore")\n'
+        '            storePassword "android"\n'
+        '            keyAlias "androiddebugkey"\n'
+        '            keyPassword "android"\n'
+        '            storeType "pkcs12"\n'
+        '        }\n'
+        '    }\n'
+        '    buildTypes {\n'
+        '        debug { signingConfig signingConfigs.flanner }')
+g, n3 = re.subn(r'buildTypes\s*\{', lambda m: sign, g, count=1)
+assert n3 == 1, 'buildTypes در build.gradle پیدا نشد'
+open(gp, 'w', encoding='utf8').write(g)
+print('versionCode', vc, 'versionName', vn)
