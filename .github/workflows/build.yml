@@ -19,18 +19,34 @@ jobs:
           java-version: 17
       - run: pip install pillow
       - run: npm install
+      # شماره نسخه: versionCode بر اساس زمان ساخت (همیشه رو به بالا، حتی اگر مخزن یا workflow از نو ساخته شود)
+      - name: Version
+        run: |
+          echo "VERSION_CODE=$(( $(date +%s) / 60 ))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$(node -p "require('./package.json').version").${{ github.run_number }}" >> "$GITHUB_ENV"
       - run: cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js && sed -i 's#<head>#<head><script src="capacitor.js"></script>#' www/index.html
       - run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
       - run: npx cap add android
       - run: python3 native/patch.py
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      # اطمینان از اینکه امضا همان کلید ثابت است؛ اگر نباشد ساخت شکست می‌خورد تا APKِ غیرقابل‌آپدیت منتشر نشود
+      - name: Verify permanent signing key
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          SIGNER=$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$SIGNER" ]; then echo "apksigner not found, skipping check"; exit 0; fi
+          OUT=$("$SIGNER" verify --print-certs "$APK")
+          echo "$OUT"
+          WANT=$(tr -d ' \n:' < native/signing-sha256.txt | tr 'A-F' 'a-f')
+          echo "$OUT" | grep -i "certificate SHA-256 digest" | grep -qi "$WANT" || { echo "::error::signing key differs from native/signing-sha256.txt; this APK could not update the installed app"; exit 1; }
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "flanner-${VERSION_NAME}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: flanner-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: flanner-${{ env.VERSION_NAME }}.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: flanner v${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          name: flanner ${{ env.VERSION_NAME }}
+          files: flanner-${{ env.VERSION_NAME }}.apk
