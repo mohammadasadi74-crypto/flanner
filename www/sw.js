@@ -1,1 +1,7 @@
-const C='flanner-3';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method=='GET')e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+const C='flanner-4';
+// نصب سریع؛ نسخه‌ی جدید بلافاصله جایگزین می‌شود
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+// کش‌های قدیمی پاک می‌شوند و اگر این یک «به‌روزرسانی» بود، صفحه‌های باز یک‌بار تازه می‌شوند تا ظاهر قدیمی نماند
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const ks=await caches.keys(),old=ks.filter(k=>k!==C);await Promise.all(old.map(k=>caches.delete(k)));await clients.claim();if(old.length){(await clients.matchAll({type:'window'})).forEach(c=>{try{c.navigate(c.url)}catch(x){}})}})()));
+// اول شبکه (همیشه نسخه‌ی تازه)، اگر نبود کش (کار آفلاین)
+self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&new URL(e.request.url).origin==location.origin){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))))});
