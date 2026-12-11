@@ -139,6 +139,29 @@ public class FlannerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void openData(PluginCall call) {
+        try {
+            String b = call.getString("base64");
+            if (b == null) { call.reject("no data"); return; }
+            String name = call.getString("name", "file");
+            String mime = call.getString("mime", "*/*");
+            java.io.File dir = new java.io.File(ctx().getCacheDir(), "att");
+            if (!dir.exists()) dir.mkdirs();
+            String safe = name.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+            if (safe.length() == 0) safe = "file";
+            java.io.File f = new java.io.File(dir, safe);
+            java.io.FileOutputStream os = new java.io.FileOutputStream(f);
+            try { os.write(Base64.decode(b, Base64.DEFAULT)); } finally { os.close(); }
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx(), ctx().getPackageName() + ".fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, mime);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
     public void saveFile(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);

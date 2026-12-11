@@ -27,6 +27,14 @@ add = ('<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_PO
        '    <uses-permission android:name="android.permission.VIBRATE"/>\n'
        '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n'
        '    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n'
+       '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n'
+       '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n'
+       '    <uses-permission android:name="android.permission.CAMERA"/>\n'
+       '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n'
+       '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n'
+       '    <uses-feature android:name="android.hardware.camera" android:required="false"/>\n'
+       '    <uses-feature android:name="android.hardware.microphone" android:required="false"/>\n'
+       '    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>\n'
        '    <queries><intent><action android:name="android.intent.action.MAIN"/>'
        '<category android:name="android.intent.category.LAUNCHER"/></intent></queries>\n    ')
 assert '<application' in t
@@ -34,6 +42,9 @@ t = t.replace('<application', add + '<application', 1)
 open(mf, 'w', encoding='utf8').write(t)
 
 res = A + '/res'
+# مسیر فایل‌های اشتراکی برای باز کردن سند پیوست‌شده با برنامه‌ی دیگر (FileProvider)
+os.makedirs(res + '/xml', exist_ok=True)
+open(res + '/xml/file_paths.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n</paths>\n')
 os.makedirs(res + '/drawable', exist_ok=True)
 open(res + '/drawable/ic_stat_flanner.xml', 'w').write('<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20zM12.5,7h-1.5v6l5.2,3.1 0.8,-1.2 -4.5,-2.7z"/></vector>')
 
