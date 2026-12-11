@@ -1,4 +1,4 @@
-const C='flanner-4';
+const C='flanner-5';
 // نصب سریع؛ نسخه‌ی جدید بلافاصله جایگزین می‌شود
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 // کش‌های قدیمی پاک می‌شوند و اگر این یک «به‌روزرسانی» بود، صفحه‌های باز یک‌بار تازه می‌شوند تا ظاهر قدیمی نماند
