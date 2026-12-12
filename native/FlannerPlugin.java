@@ -193,6 +193,84 @@ public class FlannerPlugin extends Plugin {
         call.resolve();
     }
 
+    private OutputStream wos;
+    private java.io.File cacheF;
+
+    private void closeW() {
+        try { if (wos != null) wos.close(); } catch (Exception e) { /* ignore */ }
+        wos = null;
+    }
+
+    @PluginMethod
+    public void beginWrite(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(call.getString("mime", "application/octet-stream"));
+        i.putExtra(Intent.EXTRA_TITLE, call.getString("name", "flanner.bin"));
+        startActivityForResult(call, i, "beginDone");
+    }
+
+    @ActivityCallback
+    private void beginDone(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null || r.getData().getData() == null) {
+            call.reject("cancel");
+            return;
+        }
+        try {
+            closeW();
+            wos = ctx().getContentResolver().openOutputStream(r.getData().getData(), "wt");
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void writeChunk(PluginCall call) {
+        try {
+            if (wos == null) { call.reject("no stream"); return; }
+            String b = call.getString("base64", "");
+            wos.write(Base64.decode(b, Base64.DEFAULT));
+            call.resolve();
+        } catch (Exception e) { closeW(); call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void endWrite(PluginCall call) {
+        closeW();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void beginCache(PluginCall call) {
+        try {
+            closeW();
+            java.io.File dir = new java.io.File(ctx().getCacheDir(), "att");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File[] old = dir.listFiles();
+            if (old != null) for (java.io.File f : old) f.delete();
+            String name = call.getString("name", "file");
+            String safe = name.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+            if (safe.length() == 0) safe = "file";
+            cacheF = new java.io.File(dir, safe);
+            wos = new java.io.FileOutputStream(cacheF);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void openCached(PluginCall call) {
+        try {
+            closeW();
+            if (cacheF == null) { call.reject("no file"); return; }
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx(), ctx().getPackageName() + ".fileprovider", cacheF);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, call.getString("mime", "*/*"));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
     @PluginMethod
     public void saveFile(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
