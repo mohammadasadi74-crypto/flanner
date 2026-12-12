@@ -97,6 +97,12 @@ textarea.nbt{border:0;background:transparent;resize:none;overflow:hidden;font-si
 .ntb{gap:4px}.ntb .ic{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}.ntb .sp{flex:1}
 .nfb{display:inline-flex;align-items:center;gap:6px;max-width:42%;min-width:0;line-height:1}.nfb svg{width:16px;height:16px;flex:none}.nfb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbar{justify-content:center;gap:18px}.nbar .ic{width:44px;height:36px;font-size:20px;padding:0}
+
+.ic svg{width:20px;height:20px;display:block;flex:none}.ntb .on svg{fill:currentColor}
+.nbar{direction:ltr}.nbar .ic{width:48px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.nba.i{border:0;background:none;padding:0;display:block;line-height:0;cursor:pointer}.nba.i img{max-width:100%;max-height:340px;border-radius:14px;display:block;margin:0}.nba.i.png img{border-radius:0}.nba.i .atx{top:6px;left:6px}
+.nba .sv{border:0;background:none;color:var(--mu);width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;cursor:pointer}.nba .sv svg{width:18px;height:18px}
+.rcb{justify-content:center;gap:32px}.rcb .ic{width:60px;height:60px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}.rcb .ic svg{width:26px;height:26px}.rcb .rok{background:var(--ac);color:var(--onac);border:0}.rcb .del{color:var(--bad);border:1.5px solid var(--bad);background:transparent}
 </style></head><body>
 <div id="tabs"></div><main id="main"></main><div id="tip"></div><div id="md"></div><div id="am"></div><div id="fm"></div><div id="ts"></div><div id="qm"></div><button id="fab" data-a="fab" title="یادداشت سریع">✎</button>
 <input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden>
@@ -117,7 +123,7 @@ function pf(d,c=S.set.cal){if(c=='hijri')return hj(d);const gy=d.getFullYear(),g
 const MN=(c=S.set.cal)=>c=='persian'?JM:GM,fmt=(d,c=S.set.cal)=>{const p=pf(d,c);return fa(WD[d.getDay()]+' '+p.d+' '+MN(c)[p.m-1]+' '+p.y)};
 const mS=d=>{while(pf(d).d>1)d=A(d,-1);return d},wS=d=>A(d,-((d.getDay()+1)%7)),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='1.6.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
+const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='1.6.1',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
 function pray0(d,{lat,lon,tz,method}){const R=Math.PI/180,[fj,mg,is]=MT[method]||MT.teh,jd0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5;
 const sun=t=>{const T=(jd0+(t-tz)/24-2451545)/36525,L0=(280.46646+T*(36000.76983+T*3.032e-4))%360,M=357.52911+T*(35999.05029-1.537e-4*T),e=.016708634-T*(4.2037e-5+1.267e-7*T),C=Math.sin(M*R)*(1.914602-T*(.004817+1.4e-5*T))+Math.sin(2*M*R)*(.019993-1.01e-4*T)+Math.sin(3*M*R)*2.89e-4,om=125.04-1934.136*T,lam=L0+C-.00569-.00478*Math.sin(om*R),eps=23+(26+(21.448-T*(46.815+T*(5.9e-4-T*1.813e-3)))/60)/60+.00256*Math.cos(om*R),y=Math.tan(eps*R/2)**2;
 return[Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R,4*(y*Math.sin(2*L0*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L0*R)-.5*y*y*Math.sin(4*L0*R)-1.25*e*e*Math.sin(2*M*R))/R]},
@@ -340,10 +346,16 @@ function addNote(t,sel){t=(t||'').trim();if(!t)return;S.notes.unshift({id:uid(),
 function quick(){nedit()}
 function ndir(t){for(const c of t){if(/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(c))return'rtl';if(/[A-Za-z0-9]/.test(c))return'ltr'}return'rtl'}
 function ask(msg,yes,lbl){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:600;padding:16px';d.innerHTML=`<div class=mc style="width:min(340px,100%)"><p style="margin:0">${msg}</p><div class=bt><button class=del id=ak_y>${lbl||'بله، حذف شود'}</button><button id=ak_n>انصراف</button></div></div>`;document.body.appendChild(d);const c=()=>d.remove();d.querySelector('#ak_n').onclick=c;d.querySelector('#ak_y').onclick=()=>{c();yes()}}
-function ndel(id){const n=S.notes.find(x=>x.id==id);if(!n)return;ask('این یادداشت حذف شود؟',()=>{window._nclose=null;try{localStorage.removeItem('flanner_draft')}catch(e){}ATK.free();const ix=S.notes.indexOf(n);S.notes=S.notes.filter(x=>x!==n);undoable('notes',n,ix);save();$('#qm').style.display='none';render()})}
+function ndel(id){const n=S.notes.find(x=>x.id==id);if(!n)return;ask('این یادداشت حذف شود؟',()=>{window._nclose=null;try{localStorage.removeItem('flanner_draft')}catch(e){}ATK.free();setTimeout(attGC,60000);const ix=S.notes.indexOf(n);S.notes=S.notes.filter(x=>x!==n);undoable('notes',n,ix);save();$('#qm').style.display='none';render()})}
 function ntClamp(){document.querySelectorAll('.ncl').forEach(e=>{if(e.scrollHeight>e.clientHeight+2){e.classList.add('of');const m=e.parentNode.querySelector('.more');if(m)m.textContent='ادامه ▾'}})}
-function nAuto(ta){const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd,ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);let m=line.match(/^(\s*)([-•])\s(.*)$/),nx,rest;
-if(m){rest=m[3];nx=m[1]+m[2]+' '}else if(m=line.match(/^(\s*)([0-9۰-۹]+)([-.)])\s(.*)$/)){rest=m[4];const dg=m[2],pe=/[۰-۹]/.test(dg),n=+dg.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)+1;nx=m[1]+(pe?String(n).replace(/\d/g,c=>String.fromCharCode(1776+ +c)):String(n))+m[3]+' '}else return false;
+const PLT=['الف','ب','پ','ت','ث','ج','چ','ح','خ','د','ذ','ر','ز','ژ','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ک','گ','ل','م','ن','و','ه','ی'],PDG='۰۱۲۳۴۵۶۷۸۹',ADG='٠١٢٣٤٥٦٧٨٩';
+function nAuto(ta){const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd,ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);let m,nx,rest;
+const toN=d=>+d.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+if(m=line.match(/^(\s*)([-•*])\s(.*)$/)){rest=m[3];nx=m[1]+m[2]+' '}
+else if(m=line.match(/^(\s*)([0-9۰-۹٠-٩]+)([-.)ـ])\s(.*)$/)){rest=m[4];const dg=m[2],s2=String(toN(dg)+1);nx=m[1]+(/[۰-۹]/.test(dg)?s2.replace(/\d/g,c=>PDG[c]):/[٠-٩]/.test(dg)?s2.replace(/\d/g,c=>ADG[c]):s2)+m[3]+' '}
+else if(m=line.match(/^(\s*)([A-Za-z])([.)])\s(.*)$/)){const c=m[2];if(c=='z'||c=='Z')return false;rest=m[4];nx=m[1]+String.fromCharCode(c.charCodeAt(0)+1)+m[3]+' '}
+else if(m=line.match(/^(\s*)(الف|ب|پ|ت|ث|ج|چ|ح|خ|د|ذ|ر|ز|ژ|س|ش|ص|ض|ط|ظ|ع|غ|ف|ق|ک|گ|ل|م|ن|و|ه|ی)([.)ـ])\s(.*)$/)){const k=PLT.indexOf(m[2]);if(k<0||k>=PLT.length-1)return false;rest=m[4];nx=m[1]+PLT[k+1]+m[3]+' '}
+else return false;
 if(!rest.trim()){ta.setRangeText('',ls,e,'end');return true}ta.setRangeText('\n'+nx,s,e,'end');return true}
 let NF=null,NQ='';const NFD=()=>S.nf||(S.nf=[]);
 const GRIP='<svg width=14 height=22 viewBox="0 0 14 22" fill=currentColor><circle cx=3.5 cy=4 r=1.8 /><circle cx=10.5 cy=4 r=1.8 /><circle cx=3.5 cy=11 r=1.8 /><circle cx=10.5 cy=11 r=1.8 /><circle cx=3.5 cy=18 r=1.8 /><circle cx=10.5 cy=18 r=1.8 /></svg>',FOLD='<svg width=20 height=20 viewBox="0 0 24 24" fill=currentColor aria-hidden=true><path d="M10 4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>';
@@ -404,7 +416,7 @@ const TS=[
 {c:3,s:'[data-a=pform]',ti:'پروژهٔ بلندمدت',tx:'حجم کار (مثلاً ۴۰ قسمت) و مهلت را می‌دهی؛ برنامه آن را بین روزها پخش می‌کند و جلسه‌ها در «روزانه» می‌آیند.'},
 {c:3,s:'[data-a=addoc]',ti:'تولد و مناسبت',tx:'با تاریخ شمسی، میلادی یا قمری ثبت می‌شود و چند روز قبلش یادآوری می‌کند.'},
 {c:4,s:'@tab',ti:'یادداشت‌ها',tx:'هر چه به ذهنت رسید بنویس و در پوشه‌ها نگه دار.'},
-{c:4,s:'[data-a=nnew]',ti:'پیوست در یادداشت',tx:'یادداشت تمام‌صفحه است و با دکمهٔ بازگشت خودکار ذخیره می‌شود. بالا: پوشه (انتخاب یا ساخت)، 📎 برای تصویر، دوربین، سند، فایل صدا، ضبط صدا (با موج صدا)، موقعیت و مخاطب — دقیقاً همان‌جای متن که مکان‌نما هست — و سنجاق. پایین: واگرد و بازگردانی. اگر برنامه بسته شود، همان یادداشت با همان متن دوباره باز می‌شود.'},
+{c:4,s:'[data-a=nnew]',ti:'پیوست در یادداشت',tx:'یادداشت تمام‌صفحه است و با دکمهٔ بازگشت خودکار ذخیره می‌شود. بالا: پوشه (انتخاب یا ساخت)، 📎 برای تصویر، دوربین، سند، فایل صدا، ضبط صدا (با موج صدا)، موقعیت و مخاطب — دقیقاً همان‌جای متن که مکان‌نما هست — و سنجاق. پایین: واگرد و بازگردانی. اگر برنامه بسته شود، همان یادداشت با همان متن دوباره باز می‌شود. فهرست خودکار: بعد از «۱.»، «۱)»، «۱ـ»، «a.»، «الف.» یا «-» با Enter شمارهٔ بعدی ساخته می‌شود و Enter روی ردیف خالی فهرست را تمام می‌کند. فایل‌های حذف‌شده از متن از حافظهٔ برنامه هم پاک می‌شوند.'},
 {c:4,s:'#nlist .nc',ti:'منوی یادداشت',tx:'انگشتت را روی یک یادداشت نگه دار: تکثیر، انتقال یا کپی در پوشه، سنجاق و حذف.'},
 {c:5,s:'@tab',ti:'آرشیو',tx:'پیروزی‌ها و درس‌هایی که در «مرور روز» و «مرور هفته» می‌نویسی اینجا جمع می‌شود.'},
 {c:5,s:'[data-a=arpdf]',ti:'خروجی PDF',tx:'موارد انتخاب‌شده را یک‌جا PDF می‌کند.'},
@@ -892,6 +904,7 @@ const ATM=15*1048576,ATI={img:'🖼',aud:'🎤',doc:'📄',loc:'📍',ct:'👤'}
 const adb=()=>ADBP||(ADBP=new Promise((ok,no)=>{try{const q=indexedDB.open('flanner-att',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}));
 const aTx=(mode,fn)=>adb().then(d=>new Promise((ok,no)=>{const t=d.transaction('b',mode),r=fn(t.objectStore('b'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}));
 const aPut=(id,b)=>aTx('readwrite',s=>s.put(b,id)),aGet=id=>aTx('readonly',s=>s.get(id)),aDel=id=>aTx('readwrite',s=>s.delete(id)),aKeys=()=>aTx('readonly',s=>s.getAllKeys());
+async function attDrop(ids){try{const used=new Set();S.notes.forEach(n=>nAt(n).forEach(a=>used.add(a.id)));for(const id of ids)if(!used.has(id))for(const k of[id,id+':t',id+':tp'])await aDel(k)}catch(e){}}
 async function attGC(){try{const used=new Set();S.notes.forEach(n=>nAt(n).forEach(a=>used.add(a.id)));try{const d=JSON.parse(localStorage.getItem('flanner_draft')||'null');if(d)(d.B||[]).forEach(b=>used.add(b.id))}catch(e){}for(const k of await aKeys())if(!used.has(String(k).split(':')[0]))await aDel(k)}catch(e){}}
 const fsz=b=>b<1024?fa(b)+' B':b<1048576?fa(Math.round(b/1024))+' KB':fa((b/1048576).toFixed(1))+' MB';
 const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(b)});
@@ -932,15 +945,25 @@ d.querySelector('[data-c]').onclick=()=>d.remove();const g=d.querySelector('[dat
 d.addEventListener('click',e=>{if(e.target.closest('[data-a=qn],[data-a=ract]'))setTimeout(()=>d.remove(),0)});icnLoad(d)}
 /* ===== یادداشت: بلوک‌های درون‌متنی (متن، تصویر، صدا، سند، موقعیت) ===== */
 const nAt=n=>(n.b||[]).filter(x=>x.k!='t');
+function mergeT(b){const o=[];b.forEach(x=>{const l=o[o.length-1];if(x.k=='t'&&l&&l.k=='t')l.v=l.v&&x.v?l.v+'\n'+x.v:l.v||x.v;else o.push(x)});return o}
 function nBlocks(n){const b=n&&n.b?n.b.map(x=>({...x})):[{k:'t',v:n?n.t||'':''}];if(n&&n.at)n.at.forEach(a=>b.push({...a}));const o=[];b.forEach(x=>{if(x.k!='t'&&(!o.length||o[o.length-1].k!='t'))o.push({k:'t',v:''});o.push(x)});if(!o.length||o[o.length-1].k!='t')o.push({k:'t',v:''});return o}
 /* ===== v1.6: پنل پایین‌صفحه، ویرایشگر یادداشت (آندو/ریدو، مخاطب، موج صدا، پیش‌نویس)، پشتیبان ZIP ===== */
+const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
+NI={clip:ico('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'),
+pin:ico('<line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>'),
+trash:ico('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>'),
+check:ico('<polyline points="20 6 9 17 4 12"/>'),
+undo:ico('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'),
+redo:ico('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>'),
+dl:ico('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>')};
 function sheet(html,o){o=o||{};const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:'+(o.z||650);d.innerHTML=`<div class=shp role=dialog><i class=shg></i>${html}</div>`;if(!o.lock)d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);return d}
 function menuBox(title,items){const d=sheet(`<div class=shh>${esc(title)}</div><div class=shl>${items.map((x,i)=>`<button type=button class="b${x.del?' del':''}" data-mi=${i}>${x.l}</button>`).join('')}</div>`);d.querySelector('.shp').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(b){d.remove();items[+b.dataset.mi].f()}})}
 const webDl=(b,name)=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 async function streamBlob(b,fn){const SZ=786432;for(let p=0;p<b.size;p+=SZ)await fn(await blobB64(b.slice(p,p+SZ)))}
 function dlBlob(b,name){if(FL){(async()=>{try{await FL.beginWrite({name,mime:b.type||'application/octet-stream'});await streamBlob(b,c=>FL.writeChunk({base64:c}));await FL.endWrite();toast('ذخیره شد')}catch(e){try{FL.endWrite()}catch(_){}}})();return}webDl(b,name)}
 async function atOpenDoc(a){const b=await aGet(a.id).catch(()=>null);if(!b)return toast('فایل پیدا نشد');if(FL){try{await FL.beginCache({name:a.n||'file'});await streamBlob(b,c=>FL.writeChunk({base64:c}));await FL.openCached({mime:a.m||b.type||'*/*'});return}catch(e){}}dlBlob(b,a.n||'file')}
-async function thumbMake(blob){try{const bm=await createImageBitmap(blob,{resizeWidth:600,resizeQuality:'medium'}).catch(()=>createImageBitmap(blob)),sc=Math.min(1,600/bm.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();return await toBlob(c,'image/jpeg',.8)}catch(e){return null}}
+const isPng=a=>/png/i.test(a.m||'')||/\.png$/i.test(a.n||''),thKey=a=>a.id+(isPng(a)?':tp':':t');
+async function thumbMake(blob){try{const bm=await createImageBitmap(blob,{resizeWidth:600,resizeQuality:'medium'}).catch(()=>createImageBitmap(blob)),sc=Math.min(1,600/bm.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*sc));c.height=Math.max(1,Math.round(bm.height*sc));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();return await(blob.type=='image/png'?toBlob(c,'image/png'):toBlob(c,'image/jpeg',.8))}catch(e){return null}}
 /* ----- zip (ذخیره بدون فشرده‌سازی؛ جریانی، بدون بارگذاری کل فایل‌ها در حافظه) ----- */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crcU=(c,u)=>{for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return c>>>0};
@@ -975,18 +998,18 @@ function uiScroll(){if(window._rsy){const y=window._rsy;window._rsy=0;setTimeout
 function draftRestore(){try{if(document.getElementById('lk'))return setTimeout(draftRestore,800);const d=JSON.parse(localStorage.getItem(DK)||'null');if(!d)return;if(d.id&&!S.notes.find(x=>x.id==d.id)){localStorage.removeItem(DK);return}nedit(d.id,d)}catch(e){}}
 /* ----- پیوست‌ها ----- */
 const ATK=(()=>{const U={};
-async function thumbUrl(a){let b=await aGet(a.id+':t');if(!b){const o=await aGet(a.id);if(!o)return'';b=await thumbMake(o);if(!b)return'';await aPut(a.id+':t',b)}return URL.createObjectURL(b)}
+async function thumbUrl(a){const tk=thKey(a);let b=await aGet(tk);if(!b){const o=await aGet(a.id);if(!o)return'';b=await thumbMake(o);if(!b)return'';await aPut(tk,b)}return URL.createObjectURL(b)}
 const url=(a,t)=>{const key=a.id+(t?':t':'');return U[key]||(U[key]=(t?thumbUrl(a):aGet(a.id).then(b=>b?URL.createObjectURL(b):'')).catch(()=>''))};
 const free=()=>{Object.keys(U).forEach(k=>U[k].then(u=>u&&URL.revokeObjectURL(u)));Object.keys(U).forEach(k=>delete U[k])};
 async function mk(f,k){if(!f)return null;k=k||(/^image\//.test(f.type)?'img':/^audio\//.test(f.type)?'aud':'doc');const id='a'+uid()+Date.now().toString(36);
-try{await aPut(id,f);if(k=='img'){const tb=await thumbMake(f);if(tb)await aPut(id+':t',tb)}}catch(e){toast('ذخیرهٔ پیوست ممکن نشد');return null}
+try{await aPut(id,f);if(k=='img'){const tb=await thumbMake(f);if(tb)await aPut(thKey({id,m:f.type,n:f.name}),tb)}}catch(e){toast('ذخیرهٔ پیوست ممکن نشد');return null}
 return{id,k,n:f.name||(k=='img'?'تصویر':k=='aud'?'صدا':'فایل'),m:f.type||'',s:f.size,d:nowStr()}}
 const pick=async(acc,cap,k)=>mk(await atPickFile(acc,cap),k);
 function open(a){if(!a)return;if(a.k=='loc')return locOpen(a);if(a.k=='doc')return atOpenDoc(a);if(a.k=='ct')return runAct({t:'contact',v:a.p,n:a.n});
 if(a.k=='img')aGet(a.id).then(b=>{if(!b)return toast('تصویر پیدا نشد');const u=URL.createObjectURL(b),d=ov(`<div class=mc style="width:min(720px,100%);padding:8px;text-align:center"><img src="${u}" style="max-width:100%;max-height:70vh;border-radius:8px"><div class=bt style="justify-content:center"><button type=button data-s>ذخیره</button><button type=button data-c>بستن</button></div></div>`,700),iv=setInterval(()=>{if(!d.isConnected){URL.revokeObjectURL(u);clearInterval(iv)}},800);d.querySelector('[data-c]').onclick=()=>d.remove();d.querySelector('[data-s]').onclick=()=>dlBlob(b,a.n||'image.jpg')})}
 async function rec(){if(!navigator.mediaDevices||!window.MediaRecorder){toast('ضبط صدا در این دستگاه پشتیبانی نمی‌شود');return null}let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('اجازهٔ میکروفون داده نشد؛ از تنظیمات گوشی اجازه بده');return null}
 return new Promise(res=>{const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(x=>MediaRecorder.isTypeSupported(x))||'',mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[],t0=Date.now(),bars=[];let iv=0,cancel=false,ac=null,an=null,buf=null;
-const d=sheet(`<div class=shh>🎙 در حال ضبط</div><div class=rwv><canvas id=rc_w></canvas></div><div class=rtm id=rc_t>۰۰:۰۰</div><div class=rcb><button type=button class="b ic del" id=rc_c title="لغو" aria-label="لغو">🗑</button><button type=button class="b pri ic rok" id=rc_s title="پایان و افزودن" aria-label="پایان و افزودن">✓</button></div>`,{lock:true,z:700});
+const d=sheet(`<div class=shh>🎙 در حال ضبط</div><div class=rwv><canvas id=rc_w></canvas></div><div class=rtm id=rc_t>۰۰:۰۰</div><div class=rcb><button type=button class="b ic del" id=rc_c title="لغو" aria-label="لغو">${NI.trash}</button><button type=button class="b pri ic rok" id=rc_s title="پایان و افزودن" aria-label="پایان و افزودن">${NI.check}</button></div>`,{lock:true,z:700});
 try{ac=new(window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=512;src.connect(an);buf=new Uint8Array(an.fftSize)}catch(e){an=null}
 const cv=d.querySelector('#rc_w'),cx=cv.getContext('2d'),dpr=window.devicePixelRatio||1;
 const draw=()=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!=Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}let v=.04;if(an){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const x=(buf[i]-128)/128;s+=x*x}v=Math.min(1,Math.sqrt(s/buf.length)*4.5)}bars.push(v);const bw=3*dpr,gp=2*dpr,n=Math.floor(cv.width/(bw+gp));while(bars.length>n)bars.shift();cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle=getComputedStyle(cv).color;bars.forEach((b,i)=>{const h=Math.max(3*dpr,b*cv.height);cx.fillRect(cv.width-(bars.length-i)*(bw+gp),(cv.height-h)/2,bw,h)})};
@@ -1000,13 +1023,13 @@ navigator.geolocation.getCurrentPosition(p=>res({id:'l'+uid(),k:'loc',n:'موق�
 async function contact(){if(!FL){toast('انتخاب مخاطب فقط در برنامهٔ اندروید ممکن است');return null}try{const r=await FL.pickContact();if(!r||(!r.number&&!r.name))return null;return{id:'c'+uid(),k:'ct',n:r.name||r.number,p:r.number||''}}catch(e){return null}}
 return{url,free,mk,pick,open,rec,loc,contact}})();
 /* ----- ویرایشگر تمام‌صفحهٔ یادداشت ----- */
-function nedit(id,dr){const n=id?S.notes.find(x=>x.id==id):null,m=$('#qm');let B=nBlocks(dr?{b:dr.B}:n),FID=dr?dr.FID||null:n?n.f||null:NF||null,PIN=dr?!!dr.PIN:!!(n&&n.pin),cur={i:null,p:0},closed=false,H=[],hi=-1,hT=0;
-m.innerHTML=`<div class="mc nfull"><div class=ntb><button type=button class="b ic" id=ne_b aria-label="بازگشت و ذخیره" title="بازگشت (ذخیره می‌شود)">${BACKI}</button><button type=button class=nfb id=ne_f title="انتخاب یا ساخت پوشه">${FOLD}<span id=ne_fn></span></button><span class=sp></span><button type=button class="b ic" id=ne_pk title="افزودن پیوست" aria-label="افزودن پیوست">📎</button><button type=button class="b ic" id=ne_p title="سنجاق" aria-label="سنجاق">📌</button>${n?'<button type=button class="b ic del" id=ne_d title="حذف" aria-label="حذف">🗑</button>':''}<button type=button class="b pri ic" id=ne_s title="ذخیره" aria-label="ذخیره">✓</button></div><div class=nbox><input id=ne_ti class=nti dir=auto enterkeyhint=next placeholder="عنوان" value="${esc(dr?dr.ti||'':n&&n.ti||'')}"><div id=ne_bl class=nbl></div></div><div class=nbar><button type=button class="b ic" id=ne_u title="واگرد" aria-label="واگرد">↶</button><button type=button class="b ic" id=ne_r title="بازگردانی" aria-label="بازگردانی">↷</button></div></div>`;
-m.style.display='flex';const bl=$('#ne_bl'),ti=$('#ne_ti'),fn=()=>{$('#ne_fn').textContent=FID&&fById(FID)?fPath(FID):'بدون پوشه'},pn=()=>{$('#ne_p').style.opacity=PIN?1:.4};fn();pn();
+function nedit(id,dr){const n=id?S.notes.find(x=>x.id==id):null,m=$('#qm');let B=nBlocks(dr?{b:dr.B}:n),ever=new Set(),FID=dr?dr.FID||null:n?n.f||null:NF||null,PIN=dr?!!dr.PIN:!!(n&&n.pin),cur={i:null,p:0},closed=false,H=[],hi=-1,hT=0;
+m.innerHTML=`<div class="mc nfull"><div class=ntb><button type=button class="b ic" id=ne_b aria-label="بازگشت و ذخیره" title="بازگشت (ذخیره می‌شود)">${BACKI}</button><button type=button class=nfb id=ne_f title="انتخاب یا ساخت پوشه">${FOLD}<span id=ne_fn></span></button><span class=sp></span><button type=button class="b ic" id=ne_pk title="افزودن پیوست" aria-label="افزودن پیوست">${NI.clip}</button><button type=button class="b ic" id=ne_p title="سنجاق" aria-label="سنجاق">${NI.pin}</button>${n?'<button type=button class="b ic del" id=ne_d title="حذف" aria-label="حذف">'+NI.trash+'</button>':''}<button type=button class="b pri ic" id=ne_s title="ذخیره" aria-label="ذخیره">${NI.check}</button></div><div class=nbox><input id=ne_ti class=nti dir=auto enterkeyhint=next placeholder="عنوان" value="${esc(dr?dr.ti||'':n&&n.ti||'')}"><div id=ne_bl class=nbl></div></div><div class=nbar><button type=button class="b ic" id=ne_u title="واگرد" aria-label="واگرد">${NI.undo}</button><button type=button class="b ic" id=ne_r title="بازگردانی" aria-label="بازگردانی">${NI.redo}</button></div></div>`;
+B.forEach(b=>{if(b.k!='t'&&b.id)ever.add(b.id)});m.style.display='flex';const bl=$('#ne_bl'),ti=$('#ne_ti'),fn=()=>{$('#ne_fn').textContent=FID&&fById(FID)?fPath(FID):'بدون پوشه'},pn=()=>{$('#ne_p').classList.toggle('on',PIN)};fn();pn();
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 function attH(b,i){const x=`<button type=button class=atx data-x=${i} title="حذف" aria-label="حذف">✕</button>`,nm=esc(b.n||'');
-if(b.k=='img')return`<div class="nba i" data-o=${i}><img data-u=${i} alt="${nm}" decoding=async>${x}</div>`;
-if(b.k=='aud')return`<div class=nba><div class=nbau><span>🎤 ${nm} · ${fsz(b.s||0)}</span><audio controls preload=none data-u=${i}></audio></div>${x}</div>`;
+if(b.k=='img')return`<div class="nba i${isPng(b)?' png':''}" data-o=${i}><img data-u=${i} alt="${nm}" decoding=async>${x}</div>`;
+if(b.k=='aud')return`<div class=nba><div class=nbau><span>🎤 ${nm} · ${fsz(b.s||0)}</span><audio controls preload=none data-u=${i}></audio></div><button type=button class=sv data-sv=${i} title="ذخیره در گوشی" aria-label="ذخیره در گوشی">${NI.dl}</button>${x}</div>`;
 if(b.k=='loc')return`<div class=nba data-o=${i}><span>📍 ${fa(b.lat)}، ${fa(b.lon)}${b.acc?' (±'+fa(b.acc)+' م)':''}</span>${x}</div>`;
 if(b.k=='ct')return`<div class=nba data-o=${i}><span>👤 ${nm}${b.p?' · '+esc(b.p):''}</span>${x}</div>`;
 return`<div class=nba data-o=${i}><span>📄 ${nm} · ${fsz(b.s||0)}</span>${x}</div>`}
@@ -1023,8 +1046,14 @@ $('#ne_u').onclick=()=>{clearTimeout(hT);pushH();if(hi>0){hi--;apply(H[hi])}};$(
 const track=e=>{const t=e.target;if(t.classList&&t.classList.contains('nbt'))cur={i:+t.dataset.i,p:t.selectionStart}};
 bl.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('nbt'))return;B[+t.dataset.i].v=t.value;const d=ndir(t.value);if(t.dir!=d)t.dir=d;grow(t);track(e);sched()});ti.addEventListener('input',sched);
 ['focusin','keyup','click','select'].forEach(ev=>bl.addEventListener(ev,track));
-bl.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){e.stopPropagation();const i=+x.dataset.x;pushH();B.splice(i,1);B=nBlocks({b:B});drawB(Math.min(i,B.length-1));pushH();saveDraft();return}const o=e.target.closest('[data-o]');if(o&&!e.target.closest('audio'))ATK.open(B[+o.dataset.o])});
-const ins=a=>{if(!a)return;pushH();let i=cur.i,p=cur.p;if(i==null||!B[i]||B[i].k!='t'){i=B.length-1;while(i>0&&B[i].k!='t')i--;p=B[i].v.length}const tx=B[i].v;B.splice(i,1,{k:'t',v:tx.slice(0,p)},a,{k:'t',v:tx.slice(p)});drawB(i+2,0);cur={i:i+2,p:0};pushH();saveDraft()};
+bl.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){e.stopPropagation();rmAt(+x.dataset.x);return}const sv=e.target.closest('[data-sv]');if(sv){e.stopPropagation();const a=B[+sv.dataset.sv];aGet(a.id).then(b=>{if(b)dlBlob(b,a.n||'audio')});return}const o=e.target.closest('[data-o]');if(o&&!e.target.closest('audio'))ATK.open(B[+o.dataset.o])});
+const rmAt=i=>{pushH();const pv=B[i-1],pl=pv&&pv.k=='t'?pv.v.length:0;B.splice(i,1);B=nBlocks({b:mergeT(B)});const fi=Math.max(0,Math.min(i-1,B.length-1));drawB(B[fi].k=='t'?fi:null,pl);pushH();saveDraft()};
+const bsp=e=>{const t=e.target;if(!t.classList||!t.classList.contains('nbt')||t.selectionStart!==0||t.selectionEnd!==0)return false;const i=+t.dataset.i;if(!i)return false;const p=B[i-1];
+if(p.k=='t'){pushH();const pl=p.v.length;p.v+=B[i].v;B.splice(i,1);drawB(i-1,pl);pushH();saveDraft()}else rmAt(i-1);return true};
+const caretVis=t=>{const lh=parseFloat(getComputedStyle(t).lineHeight)||28,ln=t.value.slice(0,t.selectionStart).split('\n').length,y=t.offsetTop+ln*lh;if(y>bl.scrollTop+bl.clientHeight-50)bl.scrollTop=y-bl.clientHeight+80};
+bl.addEventListener('keydown',e=>{if(e.key=='Backspace'&&bsp(e))e.preventDefault()});
+bl.addEventListener('beforeinput',e=>{const t=e.target;if(!t.classList||!t.classList.contains('nbt')||e.isComposing)return;if(e.inputType=='deleteContentBackward'&&bsp(e)){e.preventDefault();return}if(e.inputType=='insertLineBreak'&&nAuto(t)){e.preventDefault();t.dispatchEvent(new Event('input',{bubbles:true}));caretVis(t)}});
+const ins=a=>{if(!a)return;ever.add(a.id);pushH();let i=cur.i,p=cur.p;if(i==null||!B[i]||B[i].k!='t'){i=B.length-1;while(i>0&&B[i].k!='t')i--;p=B[i].v.length}const tx=B[i].v;B.splice(i,1,{k:'t',v:tx.slice(0,p)},a,{k:'t',v:tx.slice(p)});drawB(i+2,0);cur={i:i+2,p:0};pushH();saveDraft()};
 $('#ne_pk').onclick=()=>{const d=sheet(`<div class=shh>افزودن به یادداشت</div><div class=shgrid>${[['🖼','تصویر','img'],['📷','دوربین','cam'],['📄','سند','doc'],['🎵','فایل صدا','aud'],['🎙','ضبط صدا','rec'],['📍','موقعیت','loc'],['👤','مخاطب','ct']].map(([ic,l,k])=>`<button type=button class=b data-k=${k}><b>${ic}</b>${l}</button>`).join('')}</div>`);
 d.querySelector('.shp').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;d.remove();const k=b.dataset.k;ins(await(k=='img'?ATK.pick('image/*'):k=='cam'?ATK.pick('image/*','environment','img'):k=='doc'?ATK.pick('*/*',null,'doc'):k=='aud'?ATK.pick('audio/*',null,'aud'):k=='rec'?ATK.rec():k=='loc'?ATK.loc():ATK.contact()))})};
 $('#ne_f').onclick=()=>fPick('پوشهٔ این یادداشت',false,t=>{FID=t[0];fn();sched()});$('#ne_p').onclick=()=>{PIN=!PIN;pn();sched()};
@@ -1034,7 +1063,7 @@ function fin(){closed=true;clearTimeout(hT);document.removeEventListener('visibi
 function commit(){const h=ti.value.trim(),bs=[];B.forEach(b=>{if(b.k=='t'){const v=b.v.replace(/\s+$/,'');if(v.trim())bs.push({k:'t',v})}else bs.push(b)});const txt=bs.filter(b=>b.k=='t').map(b=>b.v).join('\n').trim(),has=bs.some(b=>b.k!='t');
 if(!txt&&!h&&!has){if(n){const ix=S.notes.indexOf(n);S.notes=S.notes.filter(x=>x!==n);undoable('notes',n,ix);save();toast('یادداشت خالی حذف شد')}return}
 const o=n||{id:uid(),d:nowStr()};o.t=txt;o.ti=h;o.f=FID||null;if(PIN)o.pin=true;else delete o.pin;if(has)o.b=bs;else delete o.b;delete o.at;if(!n)S.notes.unshift(o);save()}
-function close(){if(closed)return;commit();fin();render()}window._nclose=close;
+function close(){if(closed)return;commit();fin();attDrop([...ever]);render()}window._nclose=close;
 $('#ne_b').onclick=close;$('#ne_s').onclick=close;if(n)$('#ne_d').onclick=()=>ndel(n.id);
 H=[snapNow()];hi=0;updUR();drawB(n||dr?null:0);if(!n&&!dr)ti.focus()}
 
