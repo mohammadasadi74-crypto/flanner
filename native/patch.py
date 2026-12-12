@@ -6,7 +6,9 @@ from icon import render
 A = 'android/app/src/main'
 pk = A + '/java/ir/flicker/flanner'
 os.makedirs(pk, exist_ok=True)
-shutil.copy('native/FlannerPlugin.java', pk + '/FlannerPlugin.java')
+for _f in os.listdir('native'):
+    if _f.endswith('.java'):
+        shutil.copy('native/' + _f, pk + '/' + _f)
 open(pk + '/MainActivity.java', 'w').write('''package ir.flicker.flanner;
 
 import android.os.Bundle;
@@ -27,6 +29,12 @@ add = ('<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_PO
        '    <uses-permission android:name="android.permission.VIBRATE"/>\n'
        '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n'
        '    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n'
+       '    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n'
+       '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n'
+       '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>\n'
+       '    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>\n'
+       '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n'
+       '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n'
        '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n'
        '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n'
        '    <uses-permission android:name="android.permission.CAMERA"/>\n'
@@ -39,6 +47,18 @@ add = ('<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_PO
        '<category android:name="android.intent.category.LAUNCHER"/></intent></queries>\n    ')
 assert '<application' in t
 t = t.replace('<application', add + '<application', 1)
+comp = ('    <activity android:name=".WakeActivity" android:exported="false" android:launchMode="singleTask" '
+        'android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" '
+        'android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/>\n'
+        '    <service android:name=".WakeService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>\n'
+        '    <receiver android:name=".WakeReceiver" android:exported="false"/>\n'
+        '    <receiver android:name=".BootReceiver" android:exported="true"><intent-filter>'
+        '<action android:name="android.intent.action.BOOT_COMPLETED"/>'
+        '<action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>'
+        '<action android:name="android.intent.action.TIME_SET"/>'
+        '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>\n')
+assert '</application>' in t
+t = t.replace('</application>', comp + '</application>', 1)
 open(mf, 'w', encoding='utf8').write(t)
 
 res = A + '/res'

@@ -162,6 +162,38 @@ public class FlannerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setWakes(PluginCall call) {
+        try {
+            JSArray l = call.getArray("list");
+            WakeStore.sp(ctx()).edit()
+                    .putString("list", l == null ? "[]" : l.toString())
+                    .putString("snd", call.getString("snd", ""))
+                    .apply();
+            WakeStore.reschedule(ctx());
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void stopWake(PluginCall call) {
+        try {
+            Intent i = new Intent(ctx(), WakeService.class);
+            i.setAction("STOP");
+            ctx().startService(i);
+        } catch (Exception e) { /* ignore */ }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void snoozeWake(PluginCall call) {
+        try {
+            Integer m = call.getInt("min", 10);
+            WakeStore.snooze(ctx(), call.getString("title", ""), call.getString("text", ""), m == null ? 10 : m);
+        } catch (Exception e) { /* ignore */ }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void saveFile(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
