@@ -271,6 +271,163 @@ public class FlannerPlugin extends Plugin {
         } catch (Exception e) { call.reject("fail"); }
     }
 
+    private Uri pendingUri;
+    private java.io.InputStream ris;
+
+    private void closeR() {
+        try { if (ris != null) ris.close(); } catch (Exception e) { /* ignore */ }
+        ris = null;
+    }
+
+    private Uri shareable(Uri u) {
+        if ("file".equals(u.getScheme())) {
+            return androidx.core.content.FileProvider.getUriForFile(ctx(), ctx().getPackageName() + ".fileprovider", new java.io.File(u.getPath()));
+        }
+        return u;
+    }
+
+    @PluginMethod
+    public void folderBegin(PluginCall call) {
+        try {
+            closeW();
+            String sub = call.getString("sub", "Documents/Flanner");
+            String name = call.getString("name", "file");
+            String mime = call.getString("mime", "application/octet-stream");
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, sub);
+                v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+                Uri coll = (mime.startsWith("image/") && sub.startsWith("Pictures"))
+                        ? android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                        : android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                Uri u = ctx().getContentResolver().insert(coll, v);
+                if (u == null) { call.reject("insert failed"); return; }
+                wos = ctx().getContentResolver().openOutputStream(u, "w");
+                pendingUri = u;
+            } else {
+                java.io.File dir = new java.io.File(ctx().getExternalFilesDir(null), sub);
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File f = new java.io.File(dir, name);
+                int n = 1;
+                while (f.exists()) { f = new java.io.File(dir, n + "_" + name); n++; }
+                wos = new java.io.FileOutputStream(f);
+                pendingUri = Uri.fromFile(f);
+            }
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void folderEnd(PluginCall call) {
+        closeW();
+        try {
+            if (pendingUri != null && Build.VERSION.SDK_INT >= 29 && "content".equals(pendingUri.getScheme())) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                ctx().getContentResolver().update(pendingUri, v, null, null);
+            }
+        } catch (Exception e) { /* ignore */ }
+        JSObject r = new JSObject();
+        r.put("uri", pendingUri == null ? "" : pendingUri.toString());
+        pendingUri = null;
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void readOpen(PluginCall call) {
+        try {
+            closeR();
+            Uri u = Uri.parse(call.getString("uri", ""));
+            ris = ctx().getContentResolver().openInputStream(u);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void readChunk(PluginCall call) {
+        try {
+            if (ris == null) { call.reject("no stream"); return; }
+            Integer ln = call.getInt("len", 786432);
+            int n = ln == null ? 786432 : ln;
+            byte[] b = new byte[n];
+            int got = 0;
+            while (got < n) {
+                int r = ris.read(b, got, n - got);
+                if (r < 0) break;
+                got += r;
+            }
+            JSObject o = new JSObject();
+            o.put("b64", got == 0 ? "" : Base64.encodeToString(b, 0, got, Base64.NO_WRAP));
+            o.put("n", got);
+            call.resolve(o);
+        } catch (Exception e) { closeR(); call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void readClose(PluginCall call) {
+        closeR();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void deleteUri(PluginCall call) {
+        try {
+            Uri u = Uri.parse(call.getString("uri", ""));
+            if ("file".equals(u.getScheme())) new java.io.File(u.getPath()).delete();
+            else ctx().getContentResolver().delete(u, null, null);
+        } catch (Exception e) { /* ignore */ }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void shareUri(PluginCall call) {
+        try {
+            Uri u = shareable(Uri.parse(call.getString("uri", "")));
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(call.getString("mime", "*/*"));
+            send.putExtra(Intent.EXTRA_STREAM, u);
+            String tx = call.getString("text");
+            if (tx != null && tx.length() > 0) send.putExtra(Intent.EXTRA_TEXT, tx);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent c = Intent.createChooser(send, call.getString("title", ""));
+            c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(c);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void shareCached(PluginCall call) {
+        try {
+            closeW();
+            if (cacheF == null) { call.reject("no file"); return; }
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx(), ctx().getPackageName() + ".fileprovider", cacheF);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(call.getString("mime", "*/*"));
+            send.putExtra(Intent.EXTRA_STREAM, u);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent c = Intent.createChooser(send, "");
+            c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(c);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void shareText(PluginCall call) {
+        try {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, call.getString("text", ""));
+            Intent c = Intent.createChooser(send, "");
+            c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(c);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
     @PluginMethod
     public void saveFile(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);

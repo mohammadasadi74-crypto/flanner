@@ -64,7 +64,7 @@ open(mf, 'w', encoding='utf8').write(t)
 res = A + '/res'
 # مسیر فایل‌های اشتراکی برای باز کردن سند پیوست‌شده با برنامه‌ی دیگر (FileProvider)
 os.makedirs(res + '/xml', exist_ok=True)
-open(res + '/xml/file_paths.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n</paths>\n')
+open(res + '/xml/file_paths.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n    <external-files-path name="flanner_ext" path="." />\n</paths>\n')
 os.makedirs(res + '/drawable', exist_ok=True)
 open(res + '/drawable/ic_stat_flanner.xml', 'w').write('<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20zM12.5,7h-1.5v6l5.2,3.1 0.8,-1.2 -4.5,-2.7z"/></vector>')
 
