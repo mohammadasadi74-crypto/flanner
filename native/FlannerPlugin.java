@@ -299,9 +299,13 @@ public class FlannerPlugin extends Plugin {
                 v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
                 v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, sub);
                 v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
-                Uri coll = (mime.startsWith("image/") && sub.startsWith("Pictures"))
-                        ? android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
-                        : android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                Uri coll;
+                if (mime.startsWith("image/") && sub.startsWith("Pictures"))
+                    coll = android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                else if (mime.startsWith("video/") && sub.startsWith("Movies"))
+                    coll = android.provider.MediaStore.Video.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                else
+                    coll = android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
                 Uri u = ctx().getContentResolver().insert(coll, v);
                 if (u == null) { call.reject("insert failed"); return; }
                 wos = ctx().getContentResolver().openOutputStream(u, "w");
@@ -330,7 +334,21 @@ public class FlannerPlugin extends Plugin {
             }
         } catch (Exception e) { /* ignore */ }
         JSObject r = new JSObject();
+        String path = "";
+        try {
+            if (pendingUri != null) {
+                if ("file".equals(pendingUri.getScheme())) path = pendingUri.getPath();
+                else {
+                    android.database.Cursor c = ctx().getContentResolver().query(pendingUri, new String[]{android.provider.MediaStore.MediaColumns.DATA}, null, null, null);
+                    if (c != null) {
+                        if (c.moveToFirst()) path = c.getString(0) == null ? "" : c.getString(0);
+                        c.close();
+                    }
+                }
+            }
+        } catch (Exception e) { /* ignore */ }
         r.put("uri", pendingUri == null ? "" : pendingUri.toString());
+        r.put("path", path);
         pendingUri = null;
         call.resolve(r);
     }
@@ -424,6 +442,60 @@ public class FlannerPlugin extends Plugin {
             Intent c = Intent.createChooser(send, "");
             c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx().startActivity(c);
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void folderList(PluginCall call) {
+        try {
+            String sub = call.getString("sub", "");
+            String prefix = call.getString("prefix", "");
+            JSArray arr = new JSArray();
+            if (Build.VERSION.SDK_INT >= 29) {
+                String rp = sub.endsWith("/") ? sub : sub + "/";
+                Uri coll = android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                android.database.Cursor c = ctx().getContentResolver().query(coll,
+                        new String[]{android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME, android.provider.MediaStore.MediaColumns.DATE_ADDED},
+                        android.provider.MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                        new String[]{rp, prefix + "%"}, android.provider.MediaStore.MediaColumns.DATE_ADDED + " DESC");
+                if (c != null) {
+                    while (c.moveToNext()) {
+                        JSObject o = new JSObject();
+                        o.put("uri", android.content.ContentUris.withAppendedId(coll, c.getLong(0)).toString());
+                        o.put("name", c.getString(1));
+                        o.put("t", c.getLong(2));
+                        arr.put(o);
+                    }
+                    c.close();
+                }
+            } else {
+                java.io.File dir = new java.io.File(ctx().getExternalFilesDir(null), sub);
+                java.io.File[] fs = dir.listFiles();
+                if (fs != null) for (java.io.File f : fs) {
+                    if (f.getName().startsWith(prefix)) {
+                        JSObject o = new JSObject();
+                        o.put("uri", Uri.fromFile(f).toString());
+                        o.put("name", f.getName());
+                        o.put("t", f.lastModified() / 1000);
+                        arr.put(o);
+                    }
+                }
+            }
+            JSObject r = new JSObject();
+            r.put("list", arr);
+            call.resolve(r);
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void openUri(PluginCall call) {
+        try {
+            Uri u = shareable(Uri.parse(call.getString("uri", "")));
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, call.getString("mime", "*/*"));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx().startActivity(i);
             call.resolve();
         } catch (Exception e) { call.reject("fail"); }
     }
