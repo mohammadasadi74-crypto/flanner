@@ -501,6 +501,93 @@ public class FlannerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pickMedia(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(call.getString("mime", "*/*"));
+        Boolean mu = call.getBoolean("multiple", true);
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, mu == null || mu.booleanValue());
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, i, "pickMediaDone");
+    }
+
+    @ActivityCallback
+    private void pickMediaDone(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { call.reject("cancel"); return; }
+        try {
+            JSArray arr = new JSArray();
+            Intent d = r.getData();
+            java.util.ArrayList<Uri> us = new java.util.ArrayList<Uri>();
+            if (d.getClipData() != null) {
+                for (int k = 0; k < d.getClipData().getItemCount(); k++) us.add(d.getClipData().getItemAt(k).getUri());
+            } else if (d.getData() != null) {
+                us.add(d.getData());
+            }
+            for (Uri u : us) {
+                try { ctx().getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception e) { /* not persistable */ }
+                JSObject o = new JSObject();
+                String name = "file";
+                long size = 0;
+                android.database.Cursor c = ctx().getContentResolver().query(u, null, null, null, null);
+                if (c != null) {
+                    if (c.moveToFirst()) {
+                        int ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        int si = c.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                        if (ni >= 0 && c.getString(ni) != null) name = c.getString(ni);
+                        if (si >= 0 && !c.isNull(si)) size = c.getLong(si);
+                    }
+                    c.close();
+                }
+                String mt = ctx().getContentResolver().getType(u);
+                o.put("uri", u.toString());
+                o.put("name", name);
+                o.put("size", size);
+                o.put("mime", mt == null ? "" : mt);
+                arr.put(o);
+            }
+            JSObject res = new JSObject();
+            res.put("list", arr);
+            call.resolve(res);
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void mediaMeta(PluginCall call) {
+        android.media.MediaMetadataRetriever m = new android.media.MediaMetadataRetriever();
+        try {
+            Uri u = Uri.parse(call.getString("uri", ""));
+            m.setDataSource(ctx(), u);
+            String w = m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
+            String h = m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
+            String du = m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+            String ro = m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+            long dur = du == null ? 0L : Long.parseLong(du);
+            int wi = w == null ? 0 : Integer.parseInt(w);
+            int hi = h == null ? 0 : Integer.parseInt(h);
+            if ("90".equals(ro) || "270".equals(ro)) { int t = wi; wi = hi; hi = t; }
+            JSObject o = new JSObject();
+            o.put("w", wi);
+            o.put("h", hi);
+            o.put("dur", dur / 1000.0);
+            android.graphics.Bitmap bm = m.getFrameAtTime(Math.min(1000000L, dur * 100L), android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            if (bm != null) {
+                int tw = Math.min(600, bm.getWidth());
+                int th = Math.max(1, bm.getHeight() * tw / Math.max(1, bm.getWidth()));
+                android.graphics.Bitmap sc = android.graphics.Bitmap.createScaledBitmap(bm, tw, th, true);
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                sc.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, bo);
+                o.put("th", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+            }
+            call.resolve(o);
+        } catch (Exception e) {
+            call.resolve(new JSObject());
+        } finally {
+            try { m.release(); } catch (Exception e) { /* ignore */ }
+        }
+    }
+
+    @PluginMethod
     public void saveFile(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
