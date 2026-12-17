@@ -25,6 +25,18 @@ jobs:
           echo "VERSION_CODE=$(( $(date +%s) / 60 ))" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$(node -p "require('./package.json').version").${{ github.run_number }}" >> "$GITHUB_ENV"
       - run: cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js && sed -i 's#<head>#<head><script src="capacitor.js"></script>#' www/index.html
+      - name: Syntax check of app script
+        run: |
+          python3 - <<'PY'
+          import re
+          t = open('www/index.html', encoding='utf8').read()
+          s = re.findall(r'<script>(.*?)</script>', t, flags=re.S)[0]
+          open('/tmp/main.js', 'w', encoding='utf8').write(s)
+          PY
+          node --check /tmp/main.js
+      - name: Lint (informational)
+        continue-on-error: true
+        run: npx --yes eslint@8 --no-eslintrc --env browser,es2022 --parser-options ecmaVersion:2022 --rule '{"no-undef":"error","no-redeclare":"error"}' --global Capacitor /tmp/main.js
       - run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
       - run: npx cap add android
       - run: python3 native/patch.py
