@@ -206,6 +206,21 @@ public class FlannerPlugin extends Plugin {
         call.reject("fail");
     }
 
+    public void setWidget(PluginCall call) {
+        FlannerWidget.sp(getContext()).edit().putString("list", call.getString("list", "[]")).apply();
+        try { FlannerWidget.refresh(getContext()); } catch (Exception e) { /* ignore */ }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void takeWidgetAction(PluginCall call) {
+        SharedPreferences s = FlannerWidget.sp(getContext());
+        JSObject r = new JSObject();
+        r.put("a", s.getString("act", ""));
+        s.edit().remove("act").apply();
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void setWakes(PluginCall call) {
         try {

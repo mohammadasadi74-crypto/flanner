@@ -57,12 +57,19 @@ comp = ('    <activity android:name=".WakeActivity" android:exported="false" and
         '<action android:name="android.intent.action.BOOT_COMPLETED"/>'
         '<action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>'
         '<action android:name="android.intent.action.TIME_SET"/>'
-        '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>\n')
+        '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>\n'
+        '    <activity android:name=".WidgetActionActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay"/>\n'
+        '    <receiver android:name=".FlannerWidget" android:exported="true" android:label="Flanner"><intent-filter>'
+        '<action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>'
+        '<action android:name="android.intent.action.TIME_SET"/>'
+        '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>'
+        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_info"/></receiver>\n')
 assert '</application>' in t
 t = t.replace('</application>', comp + '</application>', 1)
 open(mf, 'w', encoding='utf8').write(t)
 
 res = A + '/res'
+shutil.copytree('native/res', res, dirs_exist_ok=True)
 # مسیر فایل‌های اشتراکی برای باز کردن سند پیوست‌شده با برنامه‌ی دیگر (FileProvider)
 os.makedirs(res + '/xml', exist_ok=True)
 open(res + '/xml/file_paths.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n    <external-files-path name="flanner_ext" path="." />\n</paths>\n')
