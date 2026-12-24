@@ -64,8 +64,6 @@ comp = ('    <activity android:name=".WakeActivity" android:exported="false" and
         '<action android:name="android.intent.action.TIME_SET"/>'
         '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>'
         '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_info"/></receiver>\n'
-        '    <receiver android:name=".FlannerWidgetSmall" android:exported="true" android:label="فلنر کوچک"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
-        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_small"/></receiver>\n'
         '    <receiver android:name=".FlannerWidgetLarge" android:exported="true" android:label="فلنر بزرگ"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
         '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_large"/></receiver>\n')
 assert '</application>' in t

@@ -218,8 +218,31 @@ public class FlannerPlugin extends Plugin {
         SharedPreferences s = FlannerWidget.sp(getContext());
         JSObject r = new JSObject();
         r.put("a", s.getString("act", ""));
+        r.put("id", s.getString("id", ""));
+        r.put("d", s.getString("d", ""));
         s.edit().remove("act").apply();
         call.resolve(r);
+    }
+
+    @PluginMethod
+    public void getTicks(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("list", FlannerWidget.queue(getContext()).toString());
+        call.resolve(r);
+    }
+
+    /** تنها تیک‌هایی که برنامه ذخیره کرده از صف برداشته می‌شوند. */
+    @PluginMethod
+    public void clearTicks(PluginCall call) {
+        try {
+            long upto = Long.parseLong(call.getString("upto", "0"));
+            org.json.JSONArray q = FlannerWidget.queue(getContext()), out = new org.json.JSONArray();
+            for (int i = 0; i < q.length(); i++)
+                if (q.getJSONObject(i).optLong("at") > upto) out.put(q.getJSONObject(i));
+            FlannerWidget.sp(getContext()).edit().putString("q", out.toString()).apply();
+            FlannerWidget.refresh(getContext());
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
     }
 
     @PluginMethod
