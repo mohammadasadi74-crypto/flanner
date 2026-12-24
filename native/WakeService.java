@@ -68,12 +68,13 @@ public class WakeService extends Service {
         }
         if ("STOP".equals(a)) { quit(); return START_NOT_STICKY; }
         if ("SNOOZE".equals(a)) {
-            WakeStore.snooze(this, title, text, 10);
+            WakeStore.snooze(this, title, text, mins());
             quit();
             return START_NOT_STICKY;
         }
         startFg();
         play();
+        watchPower();
         h.removeCallbacksAndMessages(null);
         h.postDelayed(new Runnable() { public void run() { quit(); } }, 10 * 60 * 1000L);
         return START_NOT_STICKY;
@@ -105,7 +106,7 @@ public class WakeService extends Service {
                 .setContentIntent(full)
                 .setFullScreenIntent(full, true)
                 .addAction(0, "\u062e\u0627\u0645\u0648\u0634", svc("STOP"))
-                .addAction(0, "\u06f1\u06f0 \u062f\u0642\u06cc\u0642\u0647 \u062f\u06cc\u06af\u0631", svc("SNOOZE"));
+                .addAction(0, WakeLogic.fa(String.valueOf(mins())) + " دقیقه دیگر", svc("SNOOZE"));
         Notification n = b.build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -168,7 +169,32 @@ public class WakeService extends Service {
         wl = null;
     }
 
+    private android.content.BroadcastReceiver off;
+    private long began;
+
+    private int mins() { return WakeStore.sp(this).getInt("snzMin", 10); }
+
+    private void watchPower() {
+        began = android.os.SystemClock.elapsedRealtime();
+        if (off != null) return;
+        off = new android.content.BroadcastReceiver() {
+            public void onReceive(Context c, Intent i) {
+                long since = android.os.SystemClock.elapsedRealtime() - began;
+                if (!WakeLogic.powerSnooze(since, WakeStore.sp(c).getBoolean("pwrSnz", true))) return;
+                WakeStore.snooze(c, title, text, mins());
+                quit();
+            }
+        };
+        registerReceiver(off, new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF));
+    }
+
+    private void unwatch() {
+        try { if (off != null) unregisterReceiver(off); } catch (Exception e) { /* ignore */ }
+        off = null;
+    }
+
     private void quit() {
+        unwatch();
         h.removeCallbacksAndMessages(null);
         stopPlay();
         try { if (WakeActivity.cur != null) WakeActivity.cur.finish(); } catch (Exception e) { /* ignore */ }
@@ -178,6 +204,7 @@ public class WakeService extends Service {
 
     @Override
     public void onDestroy() {
+        unwatch();
         stopPlay();
         super.onDestroy();
     }

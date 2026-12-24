@@ -9,6 +9,7 @@ os.makedirs(pk, exist_ok=True)
 for _f in os.listdir('native'):
     if _f.endswith('.java'):
         shutil.copy('native/' + _f, pk + '/' + _f)
+shutil.copytree('native/fonts', 'android/app/src/main/assets/fonts', dirs_exist_ok=True)
 open(pk + '/MainActivity.java', 'w').write('''package ir.flicker.flanner;
 
 import android.os.Bundle;
