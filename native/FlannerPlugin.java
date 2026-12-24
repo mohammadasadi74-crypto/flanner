@@ -206,8 +206,9 @@ public class FlannerPlugin extends Plugin {
         call.reject("fail");
     }
 
+    @PluginMethod
     public void setWidget(PluginCall call) {
-        FlannerWidget.sp(getContext()).edit().putString("list", call.getString("list", "[]")).apply();
+        FlannerWidget.sp(getContext()).edit().putString("data", call.getString("data", "{}")).apply();
         try { FlannerWidget.refresh(getContext()); } catch (Exception e) { /* ignore */ }
         call.resolve();
     }

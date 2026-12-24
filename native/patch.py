@@ -59,11 +59,15 @@ comp = ('    <activity android:name=".WakeActivity" android:exported="false" and
         '<action android:name="android.intent.action.TIME_SET"/>'
         '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>\n'
         '    <activity android:name=".WidgetActionActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay"/>\n'
-        '    <receiver android:name=".FlannerWidget" android:exported="true" android:label="Flanner"><intent-filter>'
+        '    <receiver android:name=".FlannerWidget" android:exported="true" android:label="فلنر متوسط"><intent-filter>'
         '<action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>'
         '<action android:name="android.intent.action.TIME_SET"/>'
         '<action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>'
-        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_info"/></receiver>\n')
+        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_info"/></receiver>\n'
+        '    <receiver android:name=".FlannerWidgetSmall" android:exported="true" android:label="فلنر کوچک"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
+        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_small"/></receiver>\n'
+        '    <receiver android:name=".FlannerWidgetLarge" android:exported="true" android:label="فلنر بزرگ"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
+        '<meta-data android:name="android.appwidget.provider" android:resource="@xml/flanner_wg_large"/></receiver>\n')
 assert '</application>' in t
 t = t.replace('</application>', comp + '</application>', 1)
 open(mf, 'w', encoding='utf8').write(t)
