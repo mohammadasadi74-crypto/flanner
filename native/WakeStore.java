@@ -78,6 +78,22 @@ public class WakeStore {
         s.edit().putString("ids", ids.toString()).apply();
     }
 
+    static int snoozeMin(Context c) { return WakeLogic.clampMin(sp(c).getInt("min", 10)); }
+
+    static String optVol(Context c) { return sp(c).getString("vol", "snooze"); }
+
+    static String optPwr(Context c) { return sp(c).getString("pwr", "snooze"); }
+
+    private static long lastKey = 0;
+
+    /** جلوگیری از اثر دوباره‌ی یک فشار دکمه (دو مسیر: اکتیویتی و MediaSession). */
+    static synchronized boolean keyOk() {
+        long n = System.currentTimeMillis();
+        if (!WakeLogic.debounceOk(n, lastKey)) return false;
+        lastKey = n;
+        return true;
+    }
+
     static void snooze(Context c, String title, String text, int min) {
         long at = System.currentTimeMillis() + min * 60000L;
         int id = 1000000000 + (int) ((at / 60000L) % 900000000L);

@@ -172,7 +172,7 @@ public class WakeService extends Service {
     private android.content.BroadcastReceiver off;
     private long began;
 
-    private int mins() { return WakeStore.sp(this).getInt("snzMin", 10); }
+    private int mins() { return WakeStore.snoozeMin(this); }
 
     private void watchPower() {
         began = android.os.SystemClock.elapsedRealtime();
@@ -180,7 +180,7 @@ public class WakeService extends Service {
         off = new android.content.BroadcastReceiver() {
             public void onReceive(Context c, Intent i) {
                 long since = android.os.SystemClock.elapsedRealtime() - began;
-                if (!WakeLogic.powerSnooze(since, WakeStore.sp(c).getBoolean("pwrSnz", true))) return;
+                if (!WakeLogic.powerSnooze(WakeStore.optPwr(c), since + began, began, WakeActivity.vis, WakeActivity.visEnd) || !WakeStore.keyOk()) return;
                 WakeStore.snooze(c, title, text, mins());
                 quit();
             }

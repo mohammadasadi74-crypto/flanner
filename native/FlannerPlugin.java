@@ -161,6 +161,51 @@ public class FlannerPlugin extends Plugin {
         } catch (Exception e) { call.reject("fail"); }
     }
 
+    private boolean fsiOk() {
+        if (Build.VERSION.SDK_INT < 34) return true;
+        try {
+            NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            return (Boolean) NotificationManager.class.getMethod("canUseFullScreenIntent").invoke(nm);
+        } catch (Exception e) { return true; }
+    }
+
+    private static boolean miui() {
+        return Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT).matches(".*(xiaomi|redmi|poco).*");
+    }
+
+    @PluginMethod
+    public void lockStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("fsi", fsiOk());
+        r.put("miui", miui());
+        call.resolve(r);
+    }
+
+    /** صفحهٔ دسترسی «نمایش روی صفحهٔ قفل»؛ اگر باز نشد، صفحهٔ اطلاعات برنامه. */
+    @PluginMethod
+    public void openLockPerm(PluginCall call) {
+        String pkg = getContext().getPackageName();
+        Uri u = Uri.parse("package:" + pkg);
+        java.util.List<Intent> l = new java.util.ArrayList<>();
+        if (!fsiOk()) l.add(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", u));
+        if (miui()) {
+            Intent m = new Intent("miui.intent.action.APP_PERM_EDITOR");
+            m.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
+            m.putExtra("extra_pkgname", pkg);
+            l.add(m);
+        }
+        l.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, u));
+        for (Intent i : l) {
+            try {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                call.resolve();
+                return;
+            } catch (Exception e) { /* بعدی */ }
+        }
+        call.reject("fail");
+    }
+
     @PluginMethod
     public void setWakes(PluginCall call) {
         try {
@@ -170,6 +215,19 @@ public class FlannerPlugin extends Plugin {
                     .putString("snd", call.getString("snd", ""))
                     .apply();
             WakeStore.reschedule(ctx());
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void setWakeOpts(PluginCall call) {
+        try {
+            Integer m = call.getInt("min", 10);
+            WakeStore.sp(ctx()).edit()
+                    .putString("vol", call.getString("vol", "snooze"))
+                    .putString("pwr", call.getString("pwr", "snooze"))
+                    .putInt("min", WakeLogic.clampMin(m == null ? 10 : m))
+                    .apply();
             call.resolve();
         } catch (Exception e) { call.reject("fail"); }
     }
