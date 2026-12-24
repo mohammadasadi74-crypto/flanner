@@ -343,7 +343,7 @@ function pf(d,c=S.set.cal){if(c=='hijri')return hj(d);const gy=d.getFullYear(),g
 const MN=(c=S.set.cal)=>c=='persian'?JM:GM,fmt=(d,c=S.set.cal)=>{const p=pf(d,c);return fa(WD[d.getDay()]+' '+p.d+' '+MN(c)[p.m-1]+' '+p.y)};
 const mS=d=>{while(pf(d).d>1)d=A(d,-1);return d},wS=d=>A(d,-((d.getDay()+1)%7)),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.7.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
+const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.7.1',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
 function pray0(d,{lat,lon,tz,method}){const R=Math.PI/180,[fj,mg,is]=MT[method]||MT.teh,jd0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5;
 const sun=t=>{const T=(jd0+(t-tz)/24-2451545)/36525,L0=(280.46646+T*(36000.76983+T*3.032e-4))%360,M=357.52911+T*(35999.05029-1.537e-4*T),e=.016708634-T*(4.2037e-5+1.267e-7*T),C=Math.sin(M*R)*(1.914602-T*(.004817+1.4e-5*T))+Math.sin(2*M*R)*(.019993-1.01e-4*T)+Math.sin(3*M*R)*2.89e-4,om=125.04-1934.136*T,lam=L0+C-.00569-.00478*Math.sin(om*R),eps=23+(26+(21.448-T*(46.815+T*(5.9e-4-T*1.813e-3)))/60)/60+.00256*Math.cos(om*R),y=Math.tan(eps*R/2)**2;
 return[Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R,4*(y*Math.sin(2*L0*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L0*R)-.5*y*y*Math.sin(4*L0*R)-1.25*e*e*Math.sin(2*M*R))/R]},
@@ -751,8 +751,8 @@ var SNAP=false,PGR=null,PGS=[],PGI=0,PGT=0,PGW=0,PGD=false,PGF=[];
 function pgInit(){const m=document.getElementById('main');PGR=document.createElement('div');PGR.id='pager';PGR.style.maxWidth=getComputedStyle(m).maxWidth;m.before(PGR);const sb=document.createElement('div');sb.id='subbar';PGR.before(sb);
 PGI=Math.max(0,TABS.findIndex(t=>t[0]==V));PGS=TABS.map((t,k)=>{const p=k==PGI?m:document.createElement('main');p.classList.add('pgp');PGR.append(p);return p});
 PGS.forEach((p,k)=>p.style.order=k);PGR.prepend(m);if(window.ResizeObserver){const ro=new ResizeObserver(pgH);PGS.forEach(p=>ro.observe(p))}
-const later=()=>{clearTimeout(PGT);PGT=setTimeout(pgSettle,100)},up=e=>{if(!e.touches.length){PGD=false;later()}};
-PGR.addEventListener('scroll',()=>{pgThumb(pgAt());later()},{passive:true});
+const later=()=>{clearTimeout(PGT);PGT=setTimeout(()=>{if(!PGD)document.getElementById('tabs').classList.remove('nt');pgSettle()},100)},up=e=>{if(!e.touches.length){PGD=false;later()}};
+PGR.addEventListener('scroll',()=>{pgTrack();later()},{passive:true});
 PGR.addEventListener('touchstart',e=>{PGD=true;pgOff();e.target.addEventListener('touchend',up,{passive:true});e.target.addEventListener('touchcancel',up,{passive:true})},{passive:true})}
 function pgH(){PGR.style.height=PGS[PGI].offsetHeight+'px'}
 function pgD(j){return PGS[j].getBoundingClientRect().left-PGR.getBoundingClientRect().left}
@@ -760,14 +760,18 @@ function pgX(j){return PGR.scrollLeft+pgD(j)}
 /* ناحیهٔ افقی‌اسکرول به تعویض تب سرریز نمی‌کند */
 function pgKeep(p){p.querySelectorAll('*').forEach(e=>{if(e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))e.style.overscrollBehaviorX='contain'})}
 function pgAt(){let b=PGI,m=1e9;PGS.forEach((p,k)=>{const d=Math.abs(pgD(k));if(d<m){m=d;b=k}});return b}
-function pgThumb(j){const bar=document.getElementById('tabs'),b=bar.children[j];if(!b||b.classList.contains('on'))return;[...bar.children].forEach(c=>c.classList.toggle('on',c==b));bar.style.setProperty('--ix',b.offsetLeft+'px');bar.style.setProperty('--iw',b.offsetWidth+'px')}
+/* کادر تب فعال و خود نوار، پیوسته با موقعیت اسکرول صفحه‌بند */
+function pgTrack(){const bar=document.getElementById('tabs'),n=bar.children.length,a=pgAt(),sign=getComputedStyle(PGR).direction=='rtl'?-1:1,f=Math.max(0,Math.min(n-1,a-sign*pgD(a)/(PGR.clientWidth||1))),lo=Math.floor(f),t=f-lo,b1=bar.children[lo],b2=bar.children[Math.min(n-1,lo+1)];if(!b1)return;
+const mix=(x,y)=>x+(y-x)*t,on=bar.children[Math.round(f)];bar.classList.add('nt');bar.style.setProperty('--ix',mix(b1.offsetLeft,b2.offsetLeft)+'px');bar.style.setProperty('--iw',mix(b1.offsetWidth,b2.offsetWidth)+'px');
+if(!on.classList.contains('on'))[...bar.children].forEach(c=>c.classList.toggle('on',c==on));
+const r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect(),br=bar.getBoundingClientRect(),dx=mix(r1.left+r1.width/2,r2.left+r2.width/2)-(br.left+br.width/2);if(Math.abs(dx)>.5)bar.scrollBy({left:dx,behavior:'instant'})}
 function pgOff(){const d=Math.max(0,(document.getElementById('subbar').firstChild?document.getElementById('subbar'):document.getElementById('tabs')).getBoundingClientRect().bottom-PGR.getBoundingClientRect().top);PGS.forEach((p,k)=>p.style.transform=k!=PGI&&d?'translateY('+d+'px)':'')}
 function pgSync(){if(!PGR)pgInit();const j=TABS.findIndex(t=>t[0]==V);if(j<0||j==PGI)return;PGS[PGI].removeAttribute('id');PGS[j].id='main';PGS[j].style.transform='';PGS[j].textContent='';PGR.prepend(PGS[j]);PGI=j}
-function pgAfter(){PGS[PGI].style.transform='';pgKeep(PGS[PGI]);{const sb=document.getElementById('subbar'),x=sb.firstChild?sb.firstChild.scrollLeft:0,t=PGS[PGI].querySelector(':scope>.tbar');sb.textContent='';if(t){sb.append(t);t.scrollLeft=x}}pgH();PGR.style.overflowX=NSEL||TABS[PGI][0]!=V?'hidden':'';if(!PGD&&Math.abs(pgD(PGI))>2)PGR.scrollTo({left:pgX(PGI),behavior:'instant'});PGF=[];clearTimeout(PGW);PGW=setTimeout(pgWarm,350)}
+function pgAfter(){PGS[PGI].style.transform='';pgKeep(PGS[PGI]);{const sb=document.getElementById('subbar'),x=sb.firstChild?sb.firstChild.scrollLeft:0,t=PGS[PGI].querySelector(':scope>.tbar');sb.textContent='';if(t){sb.append(t);t.scrollLeft=x}}pgH();PGR.style.overflowX=NSEL||TABS[PGI][0]!=V?'hidden':'';if(PGR.scrollTo&&!PGD&&Math.abs(pgD(PGI))>2)PGR.scrollTo({left:pgX(PGI),behavior:'instant'});PGF=[];clearTimeout(PGW);PGW=setTimeout(pgWarm,350)}
 function pgSnap(j){if(j<0||j>=TABS.length||j==PGI||PGF[j]||NSEL)return;const v=V,bk=BACK,a=PGS[PGI],p=PGS[j];SNAP=true;a.removeAttribute('id');p.id='main';PGR.prepend(p);V=TABS[j][0];try{render();pgKeep(p);PGF[j]=1}finally{const sc=[...p.querySelectorAll('*')].filter(e=>e.scrollLeft).map(e=>[e,e.scrollLeft]);PGR.append(p);sc.forEach(([e,x])=>e.scrollLeft=x);p.removeAttribute('id');a.id='main';V=v;BACK=bk;SNAP=false}}
 function pgWarm(){if(PGD)return;pgSnap(PGI-1);pgSnap(PGI+1)}
 function pgSettle(){const j=pgAt();if(PGD||j==PGI||Math.abs(pgD(j))>8)return;const p=PGS[j],d=parseFloat(p.style.transform.slice(11))||0;p.style.transform='';V=TABS[j][0];render();if(d)scrollTo(0,Math.max(0,scrollY-d))}
-function tabGo(v){const j=TABS.findIndex(t=>t[0]==v);if(NSEL||Math.abs(j-PGI)!=1||matchMedia('(prefers-reduced-motion:reduce)').matches){V=v;render();return}pgSnap(j);pgOff();PGR.scrollTo({left:pgX(j),behavior:'smooth'})}
+function tabGo(v){const j=TABS.findIndex(t=>t[0]==v);if(!PGR.scrollTo||NSEL||Math.abs(j-PGI)!=1||matchMedia('(prefers-reduced-motion:reduce)').matches){V=v;render();return}pgSnap(j);pgOff();PGR.scrollTo({left:pgX(j),behavior:'smooth'})}
 let SEL=null,BACK=null;const QC=new Map();
 const HMN=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
 const hjF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
