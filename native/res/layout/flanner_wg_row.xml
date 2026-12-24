@@ -1,0 +1,4 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+  <ImageView android:id="@+id/ri" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Flanner"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl"><TextView android:id="@+id/rt" android:layout_width="40dp" android:layout_height="match_parent" android:contentDescription="انجام شد"/><TextView android:id="@+id/ro" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="اطلاعات کار"/></LinearLayout>
+</FrameLayout>
