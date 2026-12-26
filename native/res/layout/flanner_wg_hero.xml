@@ -1,1 +1,1 @@
-<ImageView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/ri" android:layout_width="match_parent" android:layout_height="78dp" android:scaleType="fitXY" android:contentDescription="Flanner"/>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/ri" android:layout_width="match_parent" android:layout_height="wrap_content" android:scaleType="fitCenter" android:adjustViewBounds="true" android:contentDescription="Flanner"/>
