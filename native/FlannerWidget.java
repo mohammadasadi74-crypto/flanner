@@ -158,34 +158,103 @@ public class FlannerWidget extends AppWidgetProvider {
         return b;
     }
 
-    /** دکمه با همان زبان برنامه: نور بالا، لبهٔ شیشه‌ای و درخشش. */
-    private static void button(RectF r, String label, boolean main, boolean glass, boolean night, int ac, int onac, int cd, int tx) {
+    private static Path round(RectF r, float rad) {
+        Path p = new Path();
+        p.addRoundRect(r, rad, rad, Path.Direction.CW);
+        return p;
+    }
+
+    /** معادل inset box-shadow در CSS؛ داخل ناحیهٔ بریده‌شده صدا زده می‌شود. */
+    private static void inset(RectF r, float dx, float dy, float blur, float spread, int col) {
+        RectF in = new RectF(r.left + dx + spread, r.top + dy + spread, r.right + dx - spread, r.bottom + dy - spread);
+        Path p = new Path();
+        p.addRect(r.left - 30, r.top - 30, r.right + 30, r.bottom + 30, Path.Direction.CW);
+        p.addRoundRect(in, Math.max(0, in.height() / 2), Math.max(0, in.height() / 2), Path.Direction.CW);
+        p.setFillType(Path.FillType.EVEN_ODD);
+        Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        q.setColor(col);
+        if (blur > 0) q.setMaskFilter(new BlurMaskFilter(blur / 2, BlurMaskFilter.Blur.NORMAL));
+        cv.drawPath(p, q);
+    }
+
+    private static float num(JSONObject p, String k, float d) {
+        try { return Float.parseFloat(p.optString(k)); } catch (Exception e) { return d; }
+    }
+
+    private static int white(float a) { return alpha(0xFFFFFF, Math.round(a * 255)); }
+
+    @SuppressWarnings("deprecation")
+    private static void button(RectF r, String label, boolean main, boolean glass, boolean night, JSONObject pal, int ac, int onac, int cd, int tx) {
         float rad = r.height() / 2;
+        Path shape = round(r, rad);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        if (glass) {
-            p.setColor(main ? ac : night ? 0x14FFFFFF : 0x99FFFFFF);
-            p.setShadowLayer(main ? 7 : 4, 0, 3, main ? alpha(ac, 0x80) : 0x40000000);
-            cv.drawRoundRect(r, rad, rad, p);
-            p.clearShadowLayer();
-            p.setShader(new LinearGradient(r.left, r.top, r.right * 0.9f, r.bottom,
-                    new int[]{main ? 0x52FFFFFF : 0x29FFFFFF, 0x05FFFFFF, main ? 0x33000000 : 0x0AFFFFFF}, null, Shader.TileMode.CLAMP));
-            cv.drawRoundRect(r, rad, rad, p);
-            p.setShader(new RadialGradient(r.left + r.width() * 0.18f, r.top, r.width() * 0.6f, main ? 0x80FFFFFF : 0x38FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-            cv.drawRoundRect(r, rad, rad, p);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1);
-            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, night ? 0x8CFFFFFF : 0xFFFFFFFF, night ? 0x1FFFFFFF : 0x33000000, Shader.TileMode.CLAMP));
-            cv.drawRoundRect(r, rad, rad, p);
-        } else {
+        if (!glass) {
             p.setColor(main ? ac : cd);
-            cv.drawRoundRect(r, rad, rad, p);
+            cv.drawPath(shape, p);
+            text(label, r.centerX(), r.centerY() + 4.5f, 13, main ? onac : tx, true, Paint.Align.CENTER, r.width() - 8);
+            return;
         }
-        text(label, r.centerX(), r.centerY() + 4.5f, 13, main ? onac : tx, true, Paint.Align.CENTER, r.width() - 8);
+        int gel = ac;
+        float gt = 0.95f, gm = 0.82f, gb = 0.9f;
+        if (pal != null) {
+            String[] c = pal.optString("gel").split(",");
+            if (c.length == 3) try { gel = Color.rgb(Integer.parseInt(c[0].trim()), Integer.parseInt(c[1].trim()), Integer.parseInt(c[2].trim())); } catch (Exception e) { /* ac */ }
+            gt = num(pal, "gelt", gt);
+            gm = num(pal, "gelm", gm);
+            gb = num(pal, "gelb", gb);
+        }
+        /* سایهٔ بیرونی */
+        cv.save();
+        cv.clipPath(shape, Region.Op.DIFFERENCE);
+        p.setColor(main ? alpha(gel, 0x99) : night ? 0x8C000000 : 0x4D4C4280);
+        p.setMaskFilter(new BlurMaskFilter(7, BlurMaskFilter.Blur.NORMAL));
+        cv.drawRoundRect(new RectF(r.left + 5, r.top + 7, r.right - 1, r.bottom + 4), rad, rad, p);
+        cv.restore();
+        p.setMaskFilter(null);
+        cv.save();
+        cv.clipPath(shape);
+        if (main) {
+            p.setShader(new LinearGradient(0, r.top, 0, r.bottom, new int[]{alpha(gel, Math.round(gt * 255)), alpha(gel, Math.round(gm * 255)), alpha(gel, Math.round(gb * 255))}, new float[]{0, .55f, 1}, Shader.TileMode.CLAMP));
+            cv.drawRect(r, p);
+            p.setShader(new RadialGradient(r.left + r.width() * .14f, r.top, r.width() * .62f, white(.5f), white(0), Shader.TileMode.CLAMP));
+            cv.drawRect(r, p);
+        } else {
+            p.setColor(white(night ? .08f : .22f));
+            cv.drawRect(r, p);
+            p.setColor(0xFF000000);
+            p.setShader(new LinearGradient(r.left + r.width() * .3f, r.top, r.right - r.width() * .3f, r.bottom,
+                    new int[]{white(night ? .16f : .6f), white(night ? .03f : .1f), white(0), white(night ? .06f : .2f)}, new float[]{0, .36f, .58f, 1}, Shader.TileMode.CLAMP));
+            cv.drawRect(r, p);
+        }
+        inset(r, 0, 0, 0, 1.5f, white(main ? .42f : night ? .2f : .7f));
+        inset(r, 0, 3, 4, -1, white(main ? .65f : night ? .28f : .8f));
+        inset(r, 0, -4, 5, -2, white(main ? .75f : night ? .26f : .95f));
+        inset(r, 3, 0, 6, -4, white(night ? .16f : .55f));
+        inset(r, -3, 0, 6, -4, white(night ? .16f : .55f));
+        inset(r, 2, 2, 1, -1, 0x40FF96D2);
+        inset(r, -2, -2, 1, -1, 0x4D78C8FF);
+        cv.restore();
+        Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeWidth(1);
+        edge.setColor(night ? 0x59000000 : 0x266E64AA);
+        cv.drawPath(shape, edge);
+        if (main) text(label, r.centerX(), r.centerY() + 5.5f, 13, 0x59003C46, true, Paint.Align.CENTER, r.width() - 8);
+        text(label, r.centerX(), r.centerY() + 4.5f, 13, main ? 0xFFFFFFFF : tx, true, Paint.Align.CENTER, r.width() - 8);
     }
 
     private static void draw(Context c, AppWidgetManager m, int id, int k) throws Exception {
         Bundle o = m.getAppWidgetOptions(id);
         int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        if (Build.VERSION.SDK_INT >= 31) {
+            java.util.ArrayList<android.util.SizeF> sizes = o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+            if (sizes != null && !sizes.isEmpty()) {
+                android.util.SizeF best = sizes.get(0);
+                for (android.util.SizeF z : sizes) if (z.getWidth() < best.getWidth()) best = z;
+                w = Math.round(best.getWidth());
+                h = Math.round(best.getHeight());
+            }
+        }
         if (w <= 0) w = 300;
         if (h <= 0) h = k == 1 ? 300 : 160;
         boolean large = h >= 240, head = h >= 170;
@@ -228,11 +297,12 @@ public class FlannerWidget extends AppWidgetProvider {
 
         /* داده */
         long now = System.currentTimeMillis();
-        String date = "فلنر", today = "";
+        String date = "فلنر", today = "", occ = "";
+        boolean holiday = false;
         JSONArray days = data.optJSONArray("days");
         for (int i = 0; days != null && i < days.length(); i++) {
             JSONObject x = days.optJSONObject(i);
-            if (x.optLong("t") <= now) { date = x.optString("l"); today = x.optString("d"); }
+            if (x.optLong("t") <= now) { date = x.optString("l"); today = x.optString("d"); occ = x.optString("m"); holiday = x.optBoolean("h"); }
         }
         JSONArray q = queue(c), a = data.optJSONArray("ev");
         List<JSONObject> prayers = new ArrayList<>(), items = new ArrayList<>();
@@ -256,15 +326,17 @@ public class FlannerWidget extends AppWidgetProvider {
 
         /* سرتیتر */
         v.setViewVisibility(rid(c, "head", "id"), head ? View.VISIBLE : View.GONE);
+        float headH = !head ? 6 : occ.isEmpty() ? 30 : 46;
         if (head) {
-            Bitmap hb = canvas(w, 30);
+            Bitmap hb = canvas(w, headH);
+            if (!occ.isEmpty()) text(occ, w - 16, 40, 11, holiday ? color(p, "bad", 0xFFE5737A) : am, false, Paint.Align.RIGHT, w - 32);
             text(date, w - 16, 21, 13, tx, true, Paint.Align.RIGHT, w - 90);
             text(clock(now), 16, 21, 12, mu, false, Paint.Align.LEFT, 60);
             v.setImageViewBitmap(rid(c, "head", "id"), hb);
         }
 
         /* ردیف‌ها */
-        float rw = w - 20, area = h - (head ? 30 : 6) - 50 - (large && !prayers.isEmpty() ? 82 : 0);
+        float rw = w - 20, area = h - headH - 50 - (large && !prayers.isEmpty() ? 82 : 0);
         List<JSONObject> rows = new ArrayList<>();
         if (!large) {
             if (!prayers.isEmpty()) rows.add(prayers.get(0));
@@ -275,10 +347,18 @@ public class FlannerWidget extends AppWidgetProvider {
             rows.addAll(items);
             for (int i = 1; i < prayers.size(); i++) rows.add(prayers.get(i));
         }
-        int max = Math.max(1, (int) (area / 27));
-        while (rows.size() > max) rows.remove(rows.size() - 1);
         int box = rid(c, "rows", "id");
         v.removeAllViews(box);
+        if (!head && !occ.isEmpty()) {
+            Bitmap ob = canvas(rw, 18);
+            text(occ, rw - 6, 13, 11, holiday ? color(p, "bad", 0xFFE5737A) : am, false, Paint.Align.RIGHT, rw - 12);
+            RemoteViews line = new RemoteViews(pkg, rid(c, "flanner_wg_hero", "layout"));
+            line.setImageViewBitmap(rid(c, "ri", "id"), ob);
+            v.addView(box, line);
+            area -= 18;
+        }
+        int max = Math.max(1, (int) (area / 31));
+        while (rows.size() > max) rows.remove(rows.size() - 1);
         if (large && !prayers.isEmpty()) {
             JSONObject e = prayers.get(0);
             Bitmap hb = canvas(rw, 76);
@@ -292,7 +372,7 @@ public class FlannerWidget extends AppWidgetProvider {
             hero.setImageViewBitmap(rid(c, "ri", "id"), hb);
             v.addView(box, hero);
         }
-        float rh = rows.isEmpty() ? 30 : Math.min(36, area / rows.size());
+        float rh = 32;
         for (int i = 0; i < rows.size(); i++) {
             JSONObject e = rows.get(i);
             boolean pr = "p".equals(e.optString("k")), done = !pr && tickedAt(q, e) > 0;
@@ -336,7 +416,7 @@ public class FlannerWidget extends AppWidgetProvider {
         float bw = (w - 20) / 3f;
         for (int i = 0; i < 3; i++) {
             float r = w - 10 - i * bw;
-            button(new RectF(r - bw + 4, 5, r - 4, 41), labels[i], i == 0, glass, night, ac, onac, cd, tx);
+            button(new RectF(r - bw + 4, 5, r - 4, 41), labels[i], i == 0, glass, night, p, ac, onac, cd, tx);
             v.setOnClickPendingIntent(rid(c, "b_" + acts[i], "id"), action(c, acts[i], "", ""));
         }
         v.setImageViewBitmap(rid(c, "barimg", "id"), bb);

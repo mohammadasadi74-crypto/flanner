@@ -245,6 +245,89 @@ public class FlannerPlugin extends Plugin {
         } catch (Exception e) { call.reject("fail"); }
     }
 
+    /* ---- پیوست بدون کپی: انتخاب با مجوز ماندگار ---- */
+    @PluginMethod
+    public void pickFiles(PluginCall call) {
+        String[] types = call.getString("accept", "*/*").split(",");
+        for (int k = 0; k < types.length; k++) if (!types[k].contains("/")) { types = new String[]{"*/*"}; break; }
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(types.length == 1 ? types[0] : "*/*");
+        if (types.length > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, types);
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, Boolean.TRUE.equals(call.getBoolean("multi", false)));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, i, "filesDone");
+    }
+
+    @ActivityCallback
+    private void filesDone(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        org.json.JSONArray out = new org.json.JSONArray();
+        Intent d = result.getData();
+        if (result.getResultCode() == android.app.Activity.RESULT_OK && d != null) {
+            java.util.List<Uri> uris = new java.util.ArrayList<>();
+            if (d.getClipData() != null)
+                for (int k = 0; k < d.getClipData().getItemCount(); k++) uris.add(d.getClipData().getItemAt(k).getUri());
+            else if (d.getData() != null) uris.add(d.getData());
+            for (Uri u : uris) {
+                try { out.put(describe(u)); } catch (Exception e) { /* فایل ناخوانا */ }
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("files", out);
+        call.resolve(r);
+    }
+
+    private org.json.JSONObject describe(Uri u) throws org.json.JSONException {
+        android.content.ContentResolver cr = getContext().getContentResolver();
+        boolean persisted = true;
+        try {
+            cr.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            SharedPreferences p = attPrefs();
+            java.util.Set<String> mine = new java.util.HashSet<>(p.getStringSet("uris", new java.util.HashSet<String>()));
+            mine.add(u.toString());
+            p.edit().putStringSet("uris", mine).apply();
+        } catch (Exception e) { persisted = false; }
+        String name = "file";
+        long size = 0;
+        Cursor c = cr.query(u, null, null, null, null);
+        if (c != null) {
+            try {
+                if (c.moveToFirst()) {
+                    int n = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    int z = c.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                    if (n >= 0) name = c.getString(n);
+                    if (z >= 0) size = c.getLong(z);
+                }
+            } finally { c.close(); }
+        }
+        String type = cr.getType(u);
+        return new org.json.JSONObject().put("uri", u.toString()).put("name", name)
+                .put("size", size).put("type", type == null ? "" : type).put("persisted", persisted);
+    }
+
+    private SharedPreferences attPrefs() { return getContext().getSharedPreferences("flanner_att", Context.MODE_PRIVATE); }
+
+    /** مجوز پیوست‌هایی که دیگر استفاده نمی‌شوند آزاد می‌شود (فقط آن‌هایی که خود پیوست گرفته). */
+    @PluginMethod
+    public void keepFiles(PluginCall call) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(call.getString("uris", "[]"));
+            java.util.Set<String> keep = new java.util.HashSet<>();
+            for (int k = 0; k < a.length(); k++) keep.add(a.getString(k));
+            java.util.Set<String> mine = new java.util.HashSet<>(attPrefs().getStringSet("uris", new java.util.HashSet<String>()));
+            for (String u : new java.util.ArrayList<>(mine)) {
+                if (keep.contains(u)) continue;
+                try {
+                    getContext().getContentResolver().releasePersistableUriPermission(Uri.parse(u), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception e) { /* از قبل آزاد */ }
+                mine.remove(u);
+            }
+            attPrefs().edit().putStringSet("uris", mine).apply();
+            call.resolve();
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
     @PluginMethod
     public void setWakes(PluginCall call) {
         try {
