@@ -316,8 +316,8 @@ html.lg .sub{border-radius:22px}
 #pager>main.pgp{flex:0 0 100%;min-width:0;max-width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100dvh - var(--tbt,60px))}
 #pager .tbar{position:static}
 #pager>main.pgp[data-tab=set]{height:calc(100dvh - var(--tbt,60px));min-height:0;overflow-y:auto;padding-top:0}
-#pager>main[data-tab=set]>.tbar:first-child{position:sticky;top:0;z-index:6;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:0 0 10px;padding:6px;border-radius:24px;background:linear-gradient(var(--cd),var(--cd)),var(--bg);border:1px solid var(--bd);scrollbar-width:none}
-#pager>main[data-tab=set]>.tbar:first-child>*{flex:none;white-space:nowrap}
+#pager>main:is([data-tab=set],[data-tab=biz])>.tbar:first-child{position:sticky;top:0;z-index:6;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:0 0 10px;padding:6px;border-radius:24px;background:linear-gradient(var(--cd),var(--cd)),var(--bg);border:1px solid var(--bd);scrollbar-width:none}
+#pager>main:is([data-tab=set],[data-tab=biz])>.tbar:first-child>*{flex:none;white-space:nowrap}
 .wk>.card.tdy{outline:2px solid var(--ac);outline-offset:-2px}
 html.lg .mc{will-change:transform}
 .row2 select[data-wk]{width:auto;min-width:140px;flex:none}
@@ -328,7 +328,7 @@ html.lg .mc{will-change:transform}
 .mnl summary{cursor:pointer}
 #pager>main.pgp{overflow-x:clip}
 [id^=st][hidden]{display:none!important}
-#pager>main[data-tab=set]>.tbar>*{flex:1 0 auto!important;justify-content:center}
+#pager>main:is([data-tab=set],[data-tab=biz])>.tbar>*{flex:1 0 auto!important;justify-content:center}
 #pager .tbar>.chip.on{background:var(--ac)!important;color:var(--onac)!important}
 .tbrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd)}
 .tbrow label{flex:1;display:flex;align-items:center;gap:8px}
@@ -336,25 +336,30 @@ html.lg .mc{will-change:transform}
 .ntmore{grid-column:1/-1;width:100%;margin:8px 0}
 input[type=checkbox]{position:relative}
 input[type=checkbox]::before{content:"";position:absolute;inset:-12px;border-radius:50%}
-#pager>main[data-tab=set]>.tbar>.chip{min-height:38px}
+#pager>main:is([data-tab=set],[data-tab=biz])>.tbar>.chip{min-height:38px}
 .wx{min-width:36px;min-height:36px}
 .wk b[data-a=go]{display:inline-block;padding:8px 0}
-.bzstack{display:flex;flex-direction:column;gap:12px}
-.bzbig{width:100%;min-height:50px;font-size:16px;margin:0}
-.bzsum{font-size:26px;color:var(--ac)}
-.bzclock{font-size:26px;direction:ltr}
-.bzbig.on{background:var(--ac);color:var(--onac)}
-.bzbar{display:flex;gap:6px;overflow-x:auto;padding:6px;margin-bottom:10px;border-radius:24px;background:var(--cd);border:1px solid var(--bd);scrollbar-width:none}
-.bzbar>.chip{flex:none;min-height:38px}
-.bzrange{display:flex;gap:4px}
-.bzrange select{width:auto;padding-inline:8px}
-.bzt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+.bzline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bzline+.bzline{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.bzline small{color:var(--mu);font-size:12px}
+.bzsum{display:block;font-size:22px;color:var(--ac);line-height:1.4}
+.bzend{text-align:end}
+.bzgo{min-width:104px;min-height:40px}
+.bztm{display:flex;align-items:center;gap:8px;font-size:13px}.bztm svg{width:18px;height:18px}.bztm b{font-size:17px;direction:ltr}
+.bzbtns{display:flex;gap:8px}
+.bzrng{display:inline-flex;align-items:center;gap:7px;min-height:38px}.bzrng svg{width:17px;height:17px}
+.bzsheet{display:flex;flex-direction:column;gap:12px}.bzrange{display:flex;gap:4px}.bzrange select{width:auto;padding-inline:8px}
+.bzt{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
 .bzt th{color:var(--mu);font-weight:400;font-size:12px}
-.bzt td,.bzt th{padding:7px 3px;border-bottom:1px solid var(--bd);text-align:center}
+.bzt td,.bzt th{padding:8px 3px;border-bottom:1px solid var(--bd);text-align:center}
 .bzt td.mnl{text-align:start;margin:0}
+.chip>svg{width:14px;height:14px;margin-inline-start:6px;vertical-align:-2px}
+#pager .tbar>.chip.bzplus{flex:0 0 38px!important;border:1px dashed var(--ac)}
+.bzplus>svg{margin:0;color:var(--ac)}
 .tbrow .cg{touch-action:none;cursor:grab;padding:6px}
 .tbrow.drag{background:var(--cd);border-radius:10px;box-shadow:var(--sh3);position:relative;z-index:2}
 .card>.bt>.chip.on{background:var(--ac);color:var(--onac)}
+#tabs::before{transform-origin:left center}
 </style></head><body>
 <div id="tabs"></div><main id="main"></main><div id="tip"></div><div id="md"></div><div id="am"></div><div id="fm"></div><div id="ts"></div><div id="qm"></div><button id="fab" data-a="fab" title="یادداشت سریع" aria-label="یادداشت سریع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
 <input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden>
@@ -375,7 +380,7 @@ function pf(d,c=S.set.cal){if(c=='hijri')return hj(d);const gy=d.getFullYear(),g
 const MN=(c=S.set.cal)=>c=='persian'?JM:GM,fmt=(d,c=S.set.cal)=>{const p=pf(d,c);return fa(WD[d.getDay()]+' '+p.d+' '+MN(c)[p.m-1]+' '+p.y)};
 const mS=d=>{while(pf(d).d>1)d=A(d,-1);return d},wS=d=>A(d,-((d.getDay()+1)%7)),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.19.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
+const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.20.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
 function pray0(d,{lat,lon,tz,method}){const R=Math.PI/180,[fj,mg,is]=MT[method]||MT.teh,jd0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5;
 const sun=t=>{const T=(jd0+(t-tz)/24-2451545)/36525,L0=(280.46646+T*(36000.76983+T*3.032e-4))%360,M=357.52911+T*(35999.05029-1.537e-4*T),e=.016708634-T*(4.2037e-5+1.267e-7*T),C=Math.sin(M*R)*(1.914602-T*(.004817+1.4e-5*T))+Math.sin(2*M*R)*(.019993-1.01e-4*T)+Math.sin(3*M*R)*2.89e-4,om=125.04-1934.136*T,lam=L0+C-.00569-.00478*Math.sin(om*R),eps=23+(26+(21.448-T*(46.815+T*(5.9e-4-T*1.813e-3)))/60)/60+.00256*Math.cos(om*R),y=Math.tan(eps*R/2)**2;
 return[Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R,4*(y*Math.sin(2*L0*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L0*R)-.5*y*y*Math.sin(4*L0*R)-1.25*e*e*Math.sin(2*M*R))/R]},
@@ -463,25 +468,29 @@ const bzRec=l=>{const e=l.b||(l.d==K(new Date())?bzNow():l.a);return Math.max(0,
 const bzDay=(d,p)=>Math.max(0,bzW().lg.filter(l=>l.d==d&&l.p==p).reduce((q,l)=>q+bzRec(l),0)-Math.floor(bzTm(d,p)/60000));
 const bzTotal=(p,f,t)=>[...new Set(bzW().lg.filter(l=>l.p==p&&l.d>=f&&l.d<=t).map(l=>l.d))].reduce((q,d)=>q+bzDay(d,p),0);
 const bzHms=ms=>{const x=Math.floor(ms/1000);return fa(bzZ(Math.floor(x/3600))+':'+bzZ(Math.floor(x/60)%60)+':'+bzZ(x%60))};
-const bzList=()=>{const W=bzW(),[f,t]=bzRange();return W.lg.filter(l=>l.p==W.cur&&l.d>=f&&l.d<=t).sort((a,b)=>(b.d+b.a).localeCompare(a.d+a.a))};
-function vBiz(){const W=bzW(),today=K(new Date());if(!W.pl.some(x=>x.id==W.cur))W.cur=W.pl[0].id;const p=W.cur,o=W.lg.find(l=>!l.b),mine=o&&o.p==p,[f,t]=bzRange(),L=bzList(),run=(W.tm[today+'|'+p]||{}).s,all=W.pl.reduce((q,x)=>q+bzTotal(x.id,f,t),0);
+const bzList=()=>{const W=bzW(),[f,t]=bzRange(),ids=W.cur=='all'?W.pl.map(x=>x.id):[W.cur];return W.lg.filter(l=>ids.includes(l.p)&&l.d>=f&&l.d<=t).sort((a,b)=>(b.d+b.a).localeCompare(a.d+a.a))};
+function vBiz(){const W=bzW(),today=K(new Date()),all=W.cur=='all';if(!all&&!W.pl.some(x=>x.id==W.cur))W.cur=W.pl[0].id;
 for(const[k,v]of Object.entries(W.tm)){const d=k.split('|')[0];if(v.s&&d!=today){const end=P(d);end.setHours(24,0,0,0);v.ms+=Math.max(0,end-v.s);v.s=0}}
-return`<div class="tbar bzbar">${W.pl.map(x=>`<button class="chip${x.id==p?' on':''}" data-bz=pl data-id=${x.id}>${esc(x.n)}${x.id==p?' ✎':''}</button>`).join('')}<button class=chip data-bz=newpl aria-label="محل کار تازه">+</button></div>
-<div class="card bzstack"><div class=row2><span>کارکرد امروز</span><b class=bzsum id=bz_day>${bzDur(bzDay(today,p))}</b></div>${mine?`<small class=mnl>ورود ${fa(o.a)}${o.d!=today?' ('+bzJ(P(o.d))+')؛ خروج ثبت نشده':''}</small><button class="b pri bzbig" data-bz=${o.d!=today?'edit data-id='+o.id:'out'}>ثبت خروج</button>`:o?`<small class=mnl>ورود باز در «${esc((W.pl.find(x=>x.id==o.p)||{}).n||'')}» است.</small>`:'<button class="b pri bzbig" data-bz=in>ورود</button>'}</div>
-<div class="card bzstack"><div class=row2><span>کار غیرکاری امروز</span><b class=bzclock id=bz_tm>${bzHms(bzTm(today,p))}</b></div><button class="b bzbig${run?' on':''}" data-bz=tm>${run?'توقف تایمر':'شروع تایمر'}</button></div>
-<div class="card bzstack"><div class=row2><span>از</span>${bzSel('f',f)}</div><div class=row2><span>تا</span>${bzSel('to',t)}</div><div class=row2><span>جمع کارکرد بازه</span><b class=bzsum>${bzDur(bzTotal(p,f,t))}</b></div>${W.pl.length>1?`<small class=mnl>جمع همهٔ محل‌ها: ${bzDur(all)}</small>`:''}</div>
-<div class=card><table class=bzt><tr><th>تاریخ<th>ورود<th>خروج<th>مدت</tr>${L.slice(0,93).map(l=>{const note=[bzTm(l.d,p)>=60000?'غیرکاری '+fa(Math.floor(bzTm(l.d,p)/60000))+' دقیقه':'',...S.tasks.filter(x=>x.done&&x.date==l.d).map(x=>x.title),l.note||''].filter(Boolean).join('، ');return`<tr data-bz=edit data-id=${l.id}><td>${bzJ(P(l.d))}<td>${fa(l.a)}<td>${l.b?fa(l.b):'…'}<td><b>${bzDur(L.filter(x=>x.d==l.d).length==1?bzDay(l.d,p):bzRec(l))}</b></tr>${note?`<tr data-bz=edit data-id=${l.id}><td colspan=4 class=mnl>${esc(note)}</td></tr>`:''}`}).join('')}</table>${L.length?'':'<p class=hint>در این بازه ثبتی نیست.</p>'}<div class=bt><button class=b data-bz=add>ثبت دستی</button><button class=b data-bz=csv>خروجی Excel</button></div></div>`}
-function bzEdit(id){const W=bzW(),l=W.lg.find(x=>x.id==id)||{d:K(new Date()),p:W.cur,a:'08:00',b:'16:00',note:''};const d=ov(`<div class="mc bzstack" style="width:min(420px,100%)"><b>${id?'ویرایش ثبت':'ثبت دستی'}</b><div class=row2><span>تاریخ</span>${bzSel('ed',l.d)}</div><label class=row2><span>ورود</span><input id=bz_a type=time value="${l.a}"></label><label class=row2><span>خروج</span><input id=bz_b type=time value="${l.b||bzNow()}"></label><textarea id=bz_n rows=3 placeholder="کارهای انجام‌شده">${esc(l.note||'')}</textarea><div class=bt><button class=pri id=bz_ok>ذخیره</button>${id?'<button class=del id=bz_del>حذف</button>':''}<button id=bz_no>انصراف</button></div></div>`),q=s=>d.querySelector(s);
+const p=W.cur,o=W.lg.find(l=>!l.b),ids=bzIds(),[f,t]=bzRange(),L=bzList(),run=(W.tm[today+'|'+p]||{}).s,nm=id=>esc((W.pl.find(x=>x.id==id)||{}).n||'—'),dm=k=>{const j=pf(P(k),'persian');return fa(j.d)+' '+bzM[j.m-1]};
+const tabs=`<div class=tbar><button class="chip${all?' on':''}" data-bz=pl data-id=all>مجموعه</button>${W.pl.map(x=>`<button class="chip${x.id==p?' on':''}" data-bz=pl data-id=${x.id}>${esc(x.n)}${x.id==p?IS('pencil'):''}</button>`).join('')}<button class="chip bzplus" data-bz=newpl aria-label="محل کار تازه">${IS('plus')}</button></div>`;
+const head=all?`<div class=card><div class=bzline><div><small>کارکرد امروز، همهٔ محل‌ها</small><b class=bzsum id=bz_day>${bzDur(bzToday())}</b></div></div><table class=bzt><tr><th>محل<th>امروز<th>بازه</tr>${W.pl.map(x=>`<tr data-bz=pl data-id=${x.id}><td>${esc(x.n)}<td>${bzDur(bzDay(today,x.id))}<td><b>${bzDur(bzTotal(x.id,f,t))}</b></tr>`).join('')}</table></div>`
+:`<div class=card><div class=bzline><div><small>کارکرد امروز</small><b class=bzsum id=bz_day>${bzDur(bzToday())}</b></div>${o&&o.p!=p?`<small>ورود باز در «${nm(o.p)}»</small>`:o?`<div class=bzend><small>ورود ${fa(o.a)}${o.d!=today?' · '+dm(o.d):''}</small><br><button class="b pri bzgo" data-bz=${o.d!=today?'edit data-id='+o.id:'out'}>خروج</button></div>`:'<button class="b pri bzgo" data-bz=in>ورود</button>'}</div>
+<div class=bzline><span class=bztm>${IS('clock')}<span>غیرکاری</span><b id=bz_tm>${bzHms(bzTm(today,p))}</b></span><span class=bzbtns><button class="b ic${run?' pri':''}" data-bz=tm aria-label="${run?'توقف تایمر':'شروع تایمر'}">${IS(run?'pause':'play')}</button><button class="b ic" data-bz=tr aria-label="صفر کردن تایمر">${IS('reset')}</button></span></div></div>`;
+return tabs+head+`<div class=card><div class=bzline><button class="b bzrng" data-bz=range>${IS('cal')}<span>${dm(f)} تا ${dm(t)}</span></button><div class=bzend><small>جمع بازه</small><b class=bzsum>${bzDur(ids.reduce((q,i)=>q+bzTotal(i,f,t),0))}</b></div></div>
+${L.length?`<table class=bzt><tr><th>تاریخ${all?'<th>محل':''}<th>ورود<th>خروج<th>مدت</tr>${L.slice(0,93).map(l=>{const tm=Math.floor(bzTm(l.d,l.p)/60000),one=L.filter(x=>x.d==l.d&&x.p==l.p).length==1,note=[tm?'غیرکاری '+fa(tm)+' دقیقه':'',...S.tasks.filter(x=>x.done&&x.date==l.d).map(x=>x.title),l.note||''].filter(Boolean).join('، ');return`<tr data-bz=edit data-id=${l.id}><td>${dm(l.d)}${all?'<td>'+nm(l.p):''}<td>${fa(l.a)}<td>${l.b?fa(l.b):'…'}<td><b>${bzDur(one?bzDay(l.d,l.p):bzRec(l))}</b></tr>${note?`<tr data-bz=edit data-id=${l.id}><td colspan=5 class=mnl>${esc(note)}</td></tr>`:''}`}).join('')}</table>`:'<p class=hint>در این بازه ثبتی نیست.</p>'}
+<div class=bzline><button class="b ic" data-bz=add aria-label="ثبت دستی">${IS('plus')}</button><button class="b ic" data-bz=csv aria-label="خروجی Excel">${IS('dl')}</button></div></div>`}
+const bzIds=()=>bzW().cur=='all'?bzW().pl.map(x=>x.id):[bzW().cur],bzToday=()=>bzIds().reduce((q,i)=>q+bzDay(K(new Date()),i),0);
+function bzRangeSheet(){const[f,t]=bzRange(),d=ov(`<div class="mc bzsheet" style="width:min(360px,100%)"><b>بازهٔ زمانی</b><div class=bzline><span>از</span>${bzSel('f',f)}</div><div class=bzline><span>تا</span>${bzSel('to',t)}</div><div class=bt><button class=pri id=bz_ok>تأیید</button><button id=bz_no>انصراف</button></div></div>`);d.querySelector('#bz_no').onclick=()=>d.remove();d.querySelector('#bz_ok').onclick=()=>{const[a,b]=[...d.querySelectorAll('[data-bzd]')].map(bzRead);bzW().r={f:a<b?a:b,to:a<b?b:a};d.remove();save();render()}}
+function bzEdit(id){const W=bzW(),l=W.lg.find(x=>x.id==id)||{d:K(new Date()),p:W.cur=='all'?W.pl[0].id:W.cur,a:'08:00',b:'16:00',note:''};const d=ov(`<div class="mc bzstack" style="width:min(420px,100%)"><b>${id?'ویرایش ثبت':'ثبت دستی'}</b><div class=row2><span>تاریخ</span>${bzSel('ed',l.d)}</div><label class=row2><span>محل</span><select id=bz_p>${bzOpt(W.pl.map(x=>[x.id,esc(x.n)]),l.p)}</select></label><label class=row2><span>ورود</span><input id=bz_a type=time value="${l.a}"></label><label class=row2><span>خروج</span><input id=bz_b type=time value="${l.b||bzNow()}"></label><textarea id=bz_n rows=3 placeholder="کارهای انجام‌شده">${esc(l.note||'')}</textarea><div class=bt><button class=pri id=bz_ok>ذخیره</button>${id?'<button class=del id=bz_del>حذف</button>':''}<button id=bz_no>انصراف</button></div></div>`),q=s=>d.querySelector(s);
 q('#bz_no').onclick=()=>d.remove();if(id)q('#bz_del').onclick=()=>ask('این ثبت حذف شود؟',()=>{W.lg=W.lg.filter(x=>x.id!=id);d.remove();save();render()});
-q('#bz_ok').onclick=()=>{if(!q('#bz_a').value||!q('#bz_b').value)return toast('ساعت ورود و خروج را وارد کن');const n={id:id||uid(),d:bzRead(q('[data-bzd]')),p:l.p,a:q('#bz_a').value,b:q('#bz_b').value,br:l.br||0,note:q('#bz_n').value.trim()},i=W.lg.findIndex(x=>x.id==id);if(i<0)W.lg.push(n);else W.lg[i]=n;d.remove();save();render()}}
+q('#bz_ok').onclick=()=>{if(!q('#bz_a').value||!q('#bz_b').value)return toast('ساعت ورود و خروج را وارد کن');const n={id:id||uid(),d:bzRead(q('[data-bzd]')),p:q('#bz_p').value,a:q('#bz_a').value,b:q('#bz_b').value,br:l.br||0,note:q('#bz_n').value.trim()},i=W.lg.findIndex(x=>x.id==id);if(i<0)W.lg.push(n);else W.lg[i]=n;d.remove();save();render()}}
 function bzPlace(id){const W=bzW(),p=W.pl.find(x=>x.id==id),d=ov(`<div class="mc bzstack" style="width:min(360px,100%)"><b>${p?'محل کار':'محل کار تازه'}</b><input id=bz_nm value="${esc(p?p.n:'')}" placeholder="نام محل"><div class=bt><button class=pri id=bz_ok>ذخیره</button>${p&&W.pl.length>1?'<button class=del id=bz_del>حذف</button>':''}<button id=bz_no>انصراف</button></div></div>`),q=s=>d.querySelector(s);
 q('#bz_no').onclick=()=>d.remove();if(q('#bz_del'))q('#bz_del').onclick=()=>ask('این محل و همهٔ ثبت‌هایش حذف شود؟',()=>{W.pl=W.pl.filter(x=>x.id!=id);W.lg=W.lg.filter(x=>x.p!=id);d.remove();save();render()});
 q('#bz_ok').onclick=()=>{const v=q('#bz_nm').value.trim();if(!v)return toast('نام محل را بنویس');if(p)p.n=v;else{const n=uid();W.pl.push({id:n,n:v});W.cur=n}d.remove();save();render()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bz]');if(!t)return;const W=bzW(),a=t.dataset.bz,o=W.lg.find(l=>!l.b),today=K(new Date());
-if(a=='pl'){if(t.dataset.id==W.cur)return bzPlace(W.cur);W.cur=t.dataset.id}else if(a=='newpl')return bzPlace();else if(a=='in'&&!o)W.lg.push({id:uid(),d:today,p:W.cur,a:bzNow(),b:'',note:''});else if(a=='out'&&o)o.b=bzNow();else if(a=='tm'){const k=today+'|'+W.cur,m=W.tm[k]||(W.tm[k]={ms:0,s:0});if(m.s){m.ms+=Date.now()-m.s;m.s=0}else m.s=Date.now()}else if(a=='add')return bzEdit();else if(a=='edit')return bzEdit(t.dataset.id);
+if(a=='range')return bzRangeSheet();if(a=='tr'){const k=today+'|'+W.cur;return ask('تایمر غیرکاری امروز صفر شود؟',()=>{delete W.tm[k];save();render()},'بله، صفر شود')}if(a=='pl'){if(t.dataset.id==W.cur&&W.cur!='all')return bzPlace(W.cur);W.cur=t.dataset.id}else if(a=='newpl')return bzPlace();else if(a=='in'&&!o)W.lg.push({id:uid(),d:today,p:W.cur,a:bzNow(),b:'',note:''});else if(a=='out'&&o)o.b=bzNow();else if(a=='tm'){const k=today+'|'+W.cur,m=W.tm[k]||(W.tm[k]={ms:0,s:0});if(m.s){m.ms+=Date.now()-m.s;m.s=0}else m.s=Date.now()}else if(a=='add')return bzEdit();else if(a=='edit')return bzEdit(t.dataset.id);
 else if(a=='csv'){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[['تاریخ','ورود','خروج','مدت (دقیقه)','غیرکاری روز (دقیقه)','توضیح'],...bzList().map(l=>[bzJ(P(l.d)),l.a,l.b,bzRec(l),Math.floor(bzTm(l.d,l.p)/60000),l.note||''])];dlBlob(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),'work-'+bzRange()[0]+'.csv');return}else return;save();render()});
-document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('[data-bzd]');if(!el||el.dataset.bzd=='ed')return;bzW().r[el.dataset.bzd]=bzRead(el);save();render()});
-setInterval(()=>{const c=document.getElementById('bz_tm');if(!c)return;const W=bzW(),k=K(new Date());c.textContent=bzHms(bzTm(k,W.cur));document.getElementById('bz_day').textContent=bzDur(bzDay(k,W.cur))},1000);
+setInterval(()=>{const c=document.getElementById('bz_day');if(!c||V!='biz')return;const W=bzW(),m=document.getElementById('bz_tm');if(m)m.textContent=bzHms(bzTm(K(new Date()),W.cur));c.textContent=bzDur(bzToday())},1000);
 const VS={biz:vBiz,day:vDay,week:vWeek,month:vMonth,rt:()=>vRt()+vPj()+vOcc(),rep:vRep,set:vSet,nt:vNt,ar:vAr,bm:vBm},TABS=[['day','روزانه'],['week','هفتگی'],['month','ماهانه'],['rt','روتین و پروژه'],['biz','کار'],['nt','یادداشت‌ها'],['ar','آرشیو'],['bm','بنچمارک‌ها'],['rep','گزارش'],['set','تنظیمات']];
 let SL=null;function render(){if(!SNAP){tabsApply();pgSync()}const wk0=document.querySelector('#main .wk'),wkK=wk0&&(wk0.querySelector('[data-k]')||{dataset:{}}).dataset.k,wkX=wk0?wk0.scrollLeft:0;if(V!='nt')NSEL=null;if(_fh){_fh=false;const fb=document.getElementById('fab');if(fb)fb.classList.remove('hid')}applyTh();S.set.cal='persian';{const q=S.set;if(q.city=='تهران'&&Math.abs(q.lat-35.69)<.001&&Math.abs(q.lon-51.39)<.001)[q.lat,q.lon]=[35.7,51.42]}if(V!='day')BACK=null;const o=$('#tlw');SL=o&&o.dataset.k==K(cur)?o.scrollLeft:null;if(!SNAP){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k==V?'on':''}" data-a=v data-v=${k}>${IS(TI[k])}<span>${n}</span></button>`).join('');{const bar=$('#tabs'),on=bar.querySelector('.on');if(on){const first=!bar.dataset.thumb;if(first)bar.classList.add('nt');bar.style.setProperty('--ix',on.offsetLeft+'px');bar.style.setProperty('--iw',on.offsetWidth+'px');bar.style.setProperty('--io',1);if(first){bar.dataset.thumb=1;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.classList.remove('nt')))}{const a=on.getBoundingClientRect(),b2=bar.getBoundingClientRect(),dx=a.left+a.width/2-(b2.left+b2.width/2);if(Math.abs(dx)>1)bar.scrollBy({left:dx,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}document.documentElement.style.setProperty('--tbt',((parseFloat(getComputedStyle(bar).top)||0)+bar.offsetHeight)+'px')}}}
 $('#main').innerHTML=(Date.now()-S.bk>6048e5&&Date.now()-(S.bz||0)>2592e5?'<div class=warn style="display:flex;gap:8px;align-items:center;position:relative;padding-inline-end:34px"><span style="flex:1">بیش از یک هفته از فعالیت شما گذشته و پشتیبان نگرفته‌اید. از <a data-a=gobk>تنظیمات</a> پشتیبان بگیرید.</span><button type=button class=wx data-a=bkz aria-label="نمایش نده" title="نمایش نده"></button></div>':'')+VS[V]();if($('#tl')){tlDraw(SL);tlBind()}ntClamp();ntBarSync();alStat();appVer();relDraw();markNext();icnLoad(document.getElementById('main'));if(S.set.lk&&!window._lk1){window._lk1=1;showLock()}if(LN&&!window._ai){window._ai=1;alInit()}if(!S.tour&&!window._tr){window._tr=1;setTimeout(()=>tour(0),500)}{const w=document.querySelector('#main .wk'),f=w&&w.querySelector('[data-k]');if(wkK&&f&&f.dataset.k==wkK)w.scrollLeft=wkX;else{const t=w&&w.querySelector('.card.tdy');if(t){const a=t.getBoundingClientRect(),b=w.getBoundingClientRect();w.scrollLeft+=a.left+a.width/2-b.left-b.width/2}}}setGroup();if(!SNAP)pgAfter()}
@@ -838,7 +847,7 @@ var pgDV=0,PGJ=null,SNAP=false,PGR=null,PGS=[],PGI=0,PGT=0,PGW=0,PGD=false,PGF=[
 function pgInit(){const m=document.getElementById('main');PGR=document.createElement('div');PGR.id='pager';PGR.style.maxWidth=getComputedStyle(m).maxWidth;m.before(PGR);
 PGI=Math.max(0,TABS.findIndex(t=>t[0]==V));PGS=TABS.map((t,k)=>{const p=k==PGI?m:document.createElement('main');p.classList.add('pgp');p.dataset.tab=t[0];PGR.append(p);return p});
 PGS.forEach((p,k)=>p.style.order=k*2);PGR.prepend(m);if(window.ResizeObserver){const ro=new ResizeObserver(pgH);PGS.forEach(p=>ro.observe(p))}
-const later=()=>{clearTimeout(PGT);PGT=setTimeout(()=>{if(!PGD)document.getElementById('tabs').classList.remove('nt');pgSettle()},100)},up=e=>{if(!e.touches.length){PGD=false;later()}};
+const later=()=>{clearTimeout(PGT);PGT=setTimeout(()=>{pgSettle();if(!PGD)pgRest()},100)},up=e=>{if(!e.touches.length){PGD=false;later()}};
 PGR.addEventListener('scroll',()=>{pgTrack();later()},{passive:true});
 PGR.addEventListener('touchstart',e=>{PGD=true;pgOff();e.target.addEventListener('touchend',up,{passive:true});e.target.addEventListener('touchcancel',up,{passive:true})},{passive:true})}
 function pgH(){PGR.style.height=PGS[PGI].offsetHeight+'px'}
@@ -847,10 +856,14 @@ function pgX(j){return PGR.scrollLeft+pgD(j)}
 /* ناحیهٔ افقی‌اسکرول به تعویض تب سرریز نمی‌کند */
 function pgAt(){let b=PGI,m=1e9;PGS.forEach((p,k)=>{const d=Math.abs(pgD(k));if(d<m){m=d;b=k}});return b}
 /* کادر تب فعال و خود نوار، پیوسته با موقعیت اسکرول صفحه‌بند */
-function pgTrack(){const bar=document.getElementById('tabs'),n=bar.children.length,a=pgAt(),sign=getComputedStyle(PGR).direction=='rtl'?-1:1,f=Math.max(0,Math.min(n-1,a-sign*pgD(a)/(PGR.clientWidth||1))),lo=Math.floor(f),t=f-lo,b1=bar.children[lo],b2=bar.children[Math.min(n-1,lo+1)];if(!b1)return;
-const mix=(x,y)=>x+(y-x)*t,on=bar.children[Math.round(f)];bar.classList.add('nt');bar.style.setProperty('--ix',mix(b1.offsetLeft,b2.offsetLeft)+'px');bar.style.setProperty('--iw',mix(b1.offsetWidth,b2.offsetWidth)+'px');
-if(!on.classList.contains('on'))[...bar.children].forEach(c=>c.classList.toggle('on',c==on));
-const r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect(),br=bar.getBoundingClientRect(),dx=mix(r1.left+r1.width/2,r2.left+r2.width/2)-(br.left+br.width/2);if(Math.abs(dx)>.5)bar.scrollBy({left:dx,behavior:'instant'})}
+var pgAn=null,pgC=null,pgRaf=0,PGM=0;
+function pgLink(){const bar=document.getElementById('tabs'),bs=[...bar.children],n=bs.length;if(n<2||n!=PGS.length)return;pgC={bar,bs,x:bs.map(b=>b.offsetLeft+b.offsetWidth/2),w:PGR.clientWidth||1,half:bar.clientWidth/2};
+if(window.ScrollTimeline){const w0=bs.reduce((q,b)=>q+b.offsetWidth,0)/n;bar.classList.add('nt');bar.style.setProperty('--iw',w0+'px');pgAn=bar.animate(bs.map((b,i)=>({transform:`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/w0})`,offset:i/(n-1)})),{pseudoElement:'::before',timeline:new ScrollTimeline({source:PGR,axis:'inline'}),fill:'both'})}}
+function pgTrack(){PGM=1;if(!pgC)pgLink();if(!pgC||pgRaf)return;pgRaf=requestAnimationFrame(()=>{pgRaf=0;if(!pgC)return;const{bar,bs,x,w,half}=pgC,f=Math.max(0,Math.min(bs.length-1,Math.abs(PGR.scrollLeft)/w)),i=Math.floor(f),on=bs[Math.round(f)];
+if(!on.classList.contains('on'))bs.forEach(b=>b.classList.toggle('on',b==on));
+if(!pgAn){bar.classList.add('nt');const a=bs[i],b=bs[Math.min(bs.length-1,i+1)],t=f-i;bar.style.setProperty('--ix',a.offsetLeft+(b.offsetLeft-a.offsetLeft)*t+'px');bar.style.setProperty('--iw',a.offsetWidth+(b.offsetWidth-a.offsetWidth)*t+'px')}
+const c=x[i]+((x[i+1]??x[i])-x[i])*(f-i);bar.scrollLeft=c-half})}
+function pgRest(){PGM=0;if(!pgC)return;const bar=pgC.bar,on=bar.querySelector('.on');pgC=null;if(on){bar.style.setProperty('--ix',on.offsetLeft+'px');bar.style.setProperty('--iw',on.offsetWidth+'px')}if(pgAn){pgAn.cancel();pgAn=null}requestAnimationFrame(()=>bar.classList.remove('nt'))}
 function pgOff(){const d=Math.max(0,document.getElementById('tabs').getBoundingClientRect().bottom-PGR.getBoundingClientRect().top);PGS.forEach((p,k)=>p.style.transform=k!=PGI&&d?'translateY('+d+'px)':'')}
 function pgSync(){if(!PGR)pgInit();const j=TABS.findIndex(t=>t[0]==V);if(j<0||j==PGI)return;PGS[PGI].removeAttribute('id');PGS[j].id='main';PGS[j].style.transform='';PGS[j].textContent='';PGR.prepend(PGS[j]);PGI=j}
 function pgAfter(){PGS[PGI].style.transform='';pgH();PGR.style.overflowX=NSEL||TABS[PGI][0]!=V?'hidden':'';if(PGR.scrollTo&&!PGD&&Math.abs(pgD(PGI))>2)PGR.scrollTo({left:pgX(PGI),behavior:'instant'});clearTimeout(PGW);PGW=setTimeout(pgIdle,500)}
@@ -858,7 +871,7 @@ const pgKey=()=>pgDV+'|'+K(cur);
 function pgIdle(){window.requestIdleCallback?requestIdleCallback(pgWarm,{timeout:1500}):pgWarm()}
 function pgSnap(j){if(j<0||j>=TABS.length||j==PGI||PGF[j]===pgKey()||NSEL)return;const v=V,bk=BACK,a=PGS[PGI],p=PGS[j];SNAP=true;a.removeAttribute('id');p.id='main';PGR.prepend(p);V=TABS[j][0];try{render();PGF[j]=pgKey()}finally{const sc=[...p.querySelectorAll('*')].filter(e=>e.scrollLeft).map(e=>[e,e.scrollLeft]);PGR.append(p);sc.forEach(([e,x])=>e.scrollLeft=x);p.removeAttribute('id');a.id='main';V=v;BACK=bk;SNAP=false}}
 function pgBusy(){return document.querySelector('.popbk,.shp')||['md','am','fm','qm'].some(i=>{const e=document.getElementById(i);return e&&e.style.display=='flex'})}
-function pgWarm(){if(PGD||PGJ)return;if(pgBusy()){PGW=setTimeout(pgWarm,600);return}for(let o=1;o<TABS.length;o++)for(const j of[PGI+o,PGI-o])if(j>=0&&j<TABS.length&&(o==1?PGF[j]!==pgKey():!PGS[j].firstChild)){pgSnap(j);PGW=setTimeout(pgIdle,200);return}}
+function pgWarm(){if(PGD||PGJ)return;if(PGM){PGW=setTimeout(pgIdle,400);return}if(pgBusy()){PGW=setTimeout(pgWarm,600);return}for(let o=1;o<TABS.length;o++)for(const j of[PGI+o,PGI-o])if(j>=0&&j<TABS.length&&(o==1?PGF[j]!==pgKey():!PGS[j].firstChild)){pgSnap(j);PGW=setTimeout(pgIdle,200);return}}
 function pgJumpEnd(){if(PGJ){PGS.forEach((p,k)=>p.style.order=k*2);PGJ=null}}
 function pgSettle(){if(PGD||PGJ&&Math.abs(pgD(PGJ.to))>8)return;const j=PGJ&&Math.abs(pgD(PGJ.to))<=8?PGJ.to:pgAt();if(PGD||j==PGI||Math.abs(pgD(j))>8)return;const p=PGS[j],d=parseFloat(p.style.transform.slice(11))||0;p.style.transform='';const J=PGJ;pgJumpEnd();V=TABS[j][0];render();if(J){PGR.scrollTo({left:pgX(PGI),behavior:'instant'});setTimeout(()=>PGR.style.scrollSnapType='',60)}if(d)scrollTo(0,Math.max(0,scrollY-d))}
 function tabGo(v){const j=TABS.findIndex(t=>t[0]==v);if(PGJ)return;if(!PGR.scrollTo||NSEL||j==PGI||matchMedia('(prefers-reduced-motion:reduce)').matches){V=v;render();return}
@@ -1034,7 +1047,7 @@ function tabsApply(){if(!ALLT)ALLT=TABS.slice();const c=S.set.tabs||{},o=c.o||[]
 const all=ALLT.slice().sort((a,b)=>rank(a[0])-rank(b[0])),vis=document.getElementById('trv')?all:all.filter(t=>t[0]=='set'||!h.includes(t[0]));
 if(!window._tbi&&h.includes(V))V=vis[0][0];window._tbi=1;
 if(vis.map(t=>t[0]).join()==TABS.map(t=>t[0]).join())return;TABS.splice(0,TABS.length,...vis);pgReset()}
-function pgReset(){if(!PGR)return;const m=document.getElementById('main')||PGS[PGI];clearTimeout(PGW);clearTimeout(PGT);PGR.before(m);PGR.remove();PGR=null;PGS=[];PGF=[];PGJ=null;m.textContent='';m.style.order='';m.style.transform='';delete m.dataset.tab;m.id='main'}
+function pgReset(){if(!PGR)return;if(pgAn){pgAn.cancel();pgAn=null}pgC=null;PGM=0;const m=document.getElementById('main')||PGS[PGI];clearTimeout(PGW);clearTimeout(PGT);PGR.before(m);PGR.remove();PGR=null;PGS=[];PGF=[];PGJ=null;m.textContent='';m.style.order='';m.style.transform='';delete m.dataset.tab;m.id='main'}
 function vTabs(){tabsApply();const c=S.set.tabs||{},o=c.o||[],h=c.h||[],rank=k=>{const i=o.indexOf(k);return i<0?100+ALLT.findIndex(t=>t[0]==k):i},all=ALLT.slice().sort((a,b)=>rank(a[0])-rank(b[0]));
 return`<div class=card id=st10><b>تب‌ها</b><p class=mnl>تیک را بردار تا تب پنهان شود. برای جابه‌جایی، دستگیره را نگه دار و بکش.</p><div id=tbl>${all.map(([k,n])=>`<div class="tbrow cr" data-tk=${k}><span class=cg title="نگه دار و بکش">${GRIP}</span><label><input type=checkbox data-tbv=${k} ${k=='set'||!h.includes(k)?'checked':''} ${k=='set'?'disabled':''}> ${n}</label></div>`).join('')}</div></div><div class=bt id=st11><button class=b data-a=setrst>بازگشت تنظیمات به پیش‌فرض</button></div>`}
 /* دسته‌بندی تنظیمات */
