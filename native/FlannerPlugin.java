@@ -328,6 +328,39 @@ public class FlannerPlugin extends Plugin {
         } catch (Exception e) { call.reject("fail"); }
     }
 
+    /** صدای دلخواه کاربر در پوشهٔ Notifications/Flanner تا سیستم هنگام اعلان آن را بخواند. */
+    @PluginMethod
+    public void saveTone(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) { call.reject("old"); return; }
+        try {
+            byte[] data = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, call.getString("name", "tone.mp3"));
+            v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, call.getString("mime", "audio/mpeg"));
+            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Notifications/Flanner");
+            v.put("is_notification", 1);
+            android.content.ContentResolver cr = getContext().getContentResolver();
+            Uri u = cr.insert(android.provider.MediaStore.Audio.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+            java.io.OutputStream o = cr.openOutputStream(u);
+            try { o.write(data); } finally { o.close(); }
+            JSObject r = new JSObject();
+            r.put("uri", u.toString());
+            call.resolve(r);
+        } catch (Exception e) { call.reject("fail"); }
+    }
+
+    @PluginMethod
+    public void hasTone(PluginCall call) {
+        boolean ok = false;
+        try {
+            java.io.InputStream in = getContext().getContentResolver().openInputStream(Uri.parse(call.getString("uri", "")));
+            if (in != null) { ok = true; in.close(); }
+        } catch (Exception e) { /* نیست */ }
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void setWakes(PluginCall call) {
         try {
