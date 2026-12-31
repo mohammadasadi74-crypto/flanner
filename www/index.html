@@ -315,7 +315,7 @@ html.lg .sub{border-radius:22px}
 #pager{display:flex;align-items:flex-start;width:100%;margin:0 auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}#pager::-webkit-scrollbar{display:none}
 #pager>main.pgp{flex:0 0 100%;min-width:0;max-width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100dvh - var(--tbt,60px))}
 #pager .tbar{position:static}
-#pager>main.pgp[data-tab=set]{height:calc(100dvh - var(--tbt,60px));min-height:0;overflow-y:auto;padding-top:0}
+#pager>main.pgp[data-tab=set]{height:calc(100dvh - var(--tbt,60px));min-height:0;overflow-y:auto;padding-top:0;border-top:12px solid transparent}
 #pager>main:is([data-tab=set],[data-tab=biz])>.tbar:first-child{position:sticky;top:0;z-index:6;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:0 0 10px;padding:6px;border-radius:24px;background:linear-gradient(var(--cd),var(--cd)),var(--bg);border:1px solid var(--bd);scrollbar-width:none}
 #pager>main:is([data-tab=set],[data-tab=biz])>.tbar:first-child>*{flex:none;white-space:nowrap}
 .wk>.card.tdy{outline:2px solid var(--ac);outline-offset:-2px}
@@ -353,7 +353,7 @@ input[type=checkbox]::before{content:"";position:absolute;inset:-12px;border-rad
 .bzt{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
 .bzt th{color:var(--mu);font-weight:400;font-size:12px}
 .bzt td,.bzt th{padding:8px 3px;border-bottom:1px solid var(--bd);text-align:center}
-.bzscroll{max-height:56vh;overflow:auto;overscroll-behavior:contain;margin-top:10px;position:relative;scrollbar-width:none}
+.bzscroll{max-height:56vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto contain;margin-top:10px;position:relative;scrollbar-width:none}
 .bzg{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
 .bzg th{position:sticky;top:0;z-index:2;background:linear-gradient(var(--cd),var(--cd)),var(--bg);color:var(--mu);font-weight:400;font-size:11px;padding:7px 2px;border-bottom:1px solid var(--bd)}
 .bzg th:first-child{width:13%}.bzg th:nth-child(2),.bzg th:nth-child(3),.bzg th:nth-child(4){width:15%}
@@ -377,9 +377,21 @@ input[type=checkbox]::before{content:"";position:absolute;inset:-12px;border-rad
 .prlist label{display:flex;align-items:center;gap:8px}
 .mo div.hol:not(.h){background:color-mix(in srgb,var(--bad) 18%,var(--cd));border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
 html.lg .mo div.hol:not(.h):not(.e){background:linear-gradient(color-mix(in srgb,var(--bad) 40%,transparent),color-mix(in srgb,var(--bad) 22%,transparent)),var(--gsheen),var(--gfillb);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 65%,transparent),var(--casts)}
-.mo div.hol>b{color:var(--bad);font-weight:800}
+.mo div.hol>b,.mo div.mnoc>b{color:var(--bad);font-weight:800}
 .mo div.hol.td{border-color:var(--ac)}
 html.lg .mo div.hol.td:not(.e){box-shadow:inset 0 0 0 2px var(--ac),var(--casts)}
+.bznowb{font-size:12.5px}
+/* دکمهٔ مداد از همان شیشهٔ نوار تب‌ها */
+html.lg #fab{color:var(--acx);text-shadow:none;background:var(--gsheen),var(--gfill);box-shadow:var(--edge),var(--cast)}
+html.lg #fab svg{filter:none}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){html.lg:not(.lgl) #fab{-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur)}html.lgl #fab{-webkit-backdrop-filter:var(--gblur2);backdrop-filter:var(--gblur2)}}
+.wlp{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.wlp>.chip{min-height:38px;cursor:pointer}
+.wlc{display:flex;flex-direction:column;gap:8px}.wlh{display:flex;justify-content:space-between;align-items:center}
+.wlist{max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
+.wld{font-size:12px;color:var(--mu);padding:10px 2px 4px}
+.wlr{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--bd)}
+.wlr>span{flex:1;min-width:0;overflow-wrap:anywhere}.wlr small{display:block;color:var(--mu);font-size:11px}
+.wlr.dn>span{text-decoration:line-through;opacity:.6}
 </style></head><body>
 <div id="tabs"></div><main id="main"></main><div id="tip"></div><div id="md"></div><div id="am"></div><div id="fm"></div><div id="ts"></div><div id="qm"></div><button id="fab" data-a="fab" title="یادداشت سریع" aria-label="یادداشت سریع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
 <input type="file" id="imp" accept=".json,.zip,application/json,application/zip" hidden>
@@ -400,7 +412,7 @@ function pf(d,c=S.set.cal){if(c=='hijri')return hj(d);const gy=d.getFullYear(),g
 const MN=(c=S.set.cal)=>c=='persian'?JM:GM,fmt=(d,c=S.set.cal)=>{const p=pf(d,c);return fa(WD[d.getDay()]+' '+p.d+' '+MN(c)[p.m-1]+' '+p.y)};
 const mS=d=>{while(pf(d).d>1)d=A(d,-1);return d},wS=d=>A(d,-((d.getDay()+1)%7)),toM=t=>+t.slice(0,2)*60+ +t.slice(3);
 const hm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.23.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
+const PN=['صبح','طلوع','ظهر','مغرب','عشا','عصر','نیمه‌شب شرعی'],PS=['صبح','طلوع','ظهر','مغرب','عشا','عصر','شب'],PO=[0,1,2,5,3,4,6],PV0=[0,1,2,3,4,5,6],APPV='2.25.0',MT={teh:[17.7,4.5,14,'مؤسسه ژئوفیزیک دانشگاه تهران'],jaf:[16,4,14,'جعفری (لوا، قم)']};
 function pray0(d,{lat,lon,tz,method}){const R=Math.PI/180,[fj,mg,is]=MT[method]||MT.teh,jd0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5;
 const sun=t=>{const T=(jd0+(t-tz)/24-2451545)/36525,L0=(280.46646+T*(36000.76983+T*3.032e-4))%360,M=357.52911+T*(35999.05029-1.537e-4*T),e=.016708634-T*(4.2037e-5+1.267e-7*T),C=Math.sin(M*R)*(1.914602-T*(.004817+1.4e-5*T))+Math.sin(2*M*R)*(.019993-1.01e-4*T)+Math.sin(3*M*R)*2.89e-4,om=125.04-1934.136*T,lam=L0+C-.00569-.00478*Math.sin(om*R),eps=23+(26+(21.448-T*(46.815+T*(5.9e-4-T*1.813e-3)))/60)/60+.00256*Math.cos(om*R),y=Math.tan(eps*R/2)**2;
 return[Math.asin(Math.sin(eps*R)*Math.sin(lam*R))/R,4*(y*Math.sin(2*L0*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L0*R)-.5*y*y*Math.sin(4*L0*R)-1.25*e*e*Math.sin(2*M*R))/R]},
@@ -458,9 +470,9 @@ up=e=>{const was=P.size;P.delete(e.pointerId);if(g&&g.moved)TZ.mvAt=Date.now();i
 if(was==1&&gg&&gg.moved&&smp.length>1){const n=performance.now(),l=smp[smp.length-1],f=smp.find(q=>n-q.t<=100)||l;if(n-l.t<=90&&l.t>f.t){const v=-(l.x-f.x)/(l.t-f.t);if(Math.abs(v)>.1)tlFling(Math.max(-4,Math.min(4,v)))}}smp=[]}else if(P.size==1){const v=[...P.values()][0];g={sx:v.x,sl:box.scrollLeft,moved:true,d:0};smp=[]}};
 box.addEventListener('pointerdown',e=>{tlStop();P.set(e.pointerId,{x:e.clientX});if(P.size==1){g={sx:e.clientX,sl:box.scrollLeft,moved:false,d:0};smp=[];window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}else{const v=[...P.values()];g.d=Math.abs(v[0].x-v[1].x);g.moved=true;smp=[]}})}
 window.addEventListener('resize',()=>{const b=$('#tlw');if($('#tl'))tlDraw(b.scrollLeft)});
-function vWeek(){const s=wS(cur),e=A(s,6),ss=st(s,e);return nav(fa(fmt(s).split(' ').slice(1).join(' '))+' تا '+fa(fmt(e).split(' ').slice(1).join(' ')))+`${selBar()}<div class=pg><i style="width:${ss.p}%"></i></div><p>انجام‌شده ${fa(ss.dn)} · مانده ${fa(ss.rm)} · انجام‌نشده ${fa(ss.ms)}</p><div class=rvbar><button class=b data-a=rvdraw data-t=w data-k="${K(s)}"> مرور هفته${hasRv('w',K(s))?' ':''}</button></div><div class=wk>`+ORD.map((_,i)=>{const d=A(s,i),k=K(d),it=vis(k,'week'),x=st(d,d,'week');return`<div class="card ${k==SEL?'sel':''}${k==K(new Date())?' tdy':''}${mnHol(d)?' hol':''}" title="${mnsb(d).map(x=>x[0]).join('، ')}">${k==SEL?mnLine(d):''}<div class=nav style="margin:0"><b data-a=go data-k="${k}" style="cursor:pointer;font-size:13px">${fa(fmt(d).split(' ').slice(0,2).join(' '))}${qDots(k)}</b><button class=b data-a=add data-k="${k}">+</button></div><div class=pg><i style="width:${x.p}%"></i></div><div class=rl>${it.map(i=>rowH(i,0,it)).join('')}</div></div>`}).join('')+'</div>'}
+function vWeek(){const s=wS(cur),e=A(s,6),ss=st(s,e);return nav(fa(fmt(s).split(' ').slice(1).join(' '))+' تا '+fa(fmt(e).split(' ').slice(1).join(' ')))+`${selBar()}<div class=pg><i style="width:${ss.p}%"></i></div><div class=wlp>${['dn','rm','ms'].map(k=>`<button class=chip data-wl=${k} data-a0=${K(s)} data-a1=${K(A(s,6))}>${WLN[k]} <b>${fa(ss[k])}</b></button>`).join('')}</div><div class=rvbar><button class=b data-a=rvdraw data-t=w data-k="${K(s)}"> مرور هفته${hasRv('w',K(s))?' ':''}</button></div><div class=wk>`+ORD.map((_,i)=>{const d=A(s,i),k=K(d),it=vis(k,'week'),x=st(d,d,'week');return`<div class="card ${k==SEL?'sel':''}${k==K(new Date())?' tdy':''}${mnHol(d)?' hol':''}" title="${mnsb(d).map(x=>x[0]).join('، ')}">${k==SEL?mnLine(d):''}<div class=nav style="margin:0"><b data-a=go data-k="${k}" style="cursor:pointer;font-size:13px">${fa(fmt(d).split(' ').slice(0,2).join(' '))}${qDots(k)}</b><button class=b data-a=add data-k="${k}">+</button></div><div class=pg><i style="width:${x.p}%"></i></div><div class=rl>${it.map(i=>rowH(i,0,it)).join('')}</div></div>`}).join('')+'</div>'}
 function vMonth(){const s=mS(cur),p=pf(s);let n=0;while(pf(A(s,n)).m==p.m)n++;const c=ORD.map(g=>`<div class=h>${WD[g].slice(0,3)}</div>`).join('')+'<div class=e></div>'.repeat((s.getDay()+1)%7),ms=stR(s,A(s,n-1));
-return nav(MN()[p.m-1]+' '+fa(p.y))+`<p>پایبندی ماه (تا پایان دیروز): ${fa(ms.p)}٪ · انجام‌شده ${fa(ms.dn)} از ${fa(ms.t)}</p><div class=rvbar><button class=b data-a=rvdraw data-t=m data-k="${K(s)}"> مرور ماه${hasRv('m',K(s))?' ':''}</button></div><div class=mo>`+c+[...Array(n)].map((_,i)=>{const d=A(s,i),k=K(d),x=st(d,d,'month');return`<div class="${k==K(new Date())?(SEL&&SEL!=k?'td soft':'td'):''} ${k==SEL&&SEL!=K(new Date())?'sel':''}${mnHol(d)||d.getDay()==5?' hol':''}" data-a=go data-k="${k}"><b>${fa(pf(d).d)}</b>${hj(d).d==1?'<i class=hd title="اول ماه قمری"></i>':''}${!mnHol(d)&&mnsb(d).length?'<i class=mnd></i>':''}${qDots(k)}<br><small>${x.t?fa(x.dn)+'/'+fa(x.t):''}</small><div class=pg style="min-height:0;padding:0;border:0"><i style="width:${x.p}%"></i></div></div>`}).join('')+'</div>'+selBar()+mnList(s,n)}
+return nav(MN()[p.m-1]+' '+fa(p.y))+`<p>پایبندی ماه (تا پایان دیروز): ${fa(ms.p)}٪ · انجام‌شده ${fa(ms.dn)} از ${fa(ms.t)}</p><div class=wlp>${['dn','ms'].map(k=>`<button class=chip data-wl=${k} data-a0=${K(s)} data-a1=${[K(A(s,n-1)),K(A(new Date(),-1))].sort()[0]}>${WLN[k]} <b>${fa(k=='dn'?ms.dn:ms.t-ms.dn)}</b></button>`).join('')}</div><div class=rvbar><button class=b data-a=rvdraw data-t=m data-k="${K(s)}"> مرور ماه${hasRv('m',K(s))?' ':''}</button></div><div class=mo>`+c+[...Array(n)].map((_,i)=>{const d=A(s,i),k=K(d),x=st(d,d,'month');return`<div class="${k==K(new Date())?(SEL&&SEL!=k?'td soft':'td'):''} ${k==SEL&&SEL!=K(new Date())?'sel':''}${mnHol(d)||d.getDay()==5?' hol':mnsb(d).length?' mnoc':''}" data-a=go data-k="${k}"><b>${fa(pf(d).d)}</b>${hj(d).d==1?'<i class=hd title="اول ماه قمری"></i>':''}${qDots(k)}<br><small>${x.t?fa(x.dn)+'/'+fa(x.t):''}</small><div class=pg style="min-height:0;padding:0;border:0"><i style="width:${x.p}%"></i></div></div>`}).join('')+'</div>'+selBar()+mnList(s,n)}
 function vRt(){return`<div class=card><div class=tlw id=tlw data-k=""><div class=tl id=tl></div></div><p id=tfw style="margin:6px 0 0;display:none"><button class="b sm" data-a=tfit>نمای کل روز</button></p></div><div class=card><div class=nav><b>روتین‌های ثابت</b><button class="b pri" data-a=addrt>+ روتین جدید</button></div><div class=rl id=rtl>${rtList()}</div></div>`}
 function rtList(){const L=rtItems(),td=K(new Date()),ord=L.map(i=>String(i.id)),tm=Object.fromEntries(L.map(i=>[String(i.id),i])),rs=S.routines.slice().sort((a,b)=>ord.indexOf(String(a.id))-ord.indexOf(String(b.id)));
 return rs.map(r=>{const x=tm[String(r.id)]||{},ds=defLbl(r,S.routines),s=rst(r),ia=!!x.ina,dn=!!S.done[r.id+'@'+td],tt=x.time||r.time;
@@ -497,7 +509,7 @@ const main=o&&o.p!=p?`<small>ورود باز در «${nm(o.p)}»</small>`:`<butt
 const head=all?`<div class=card><div class=bzline><small>کارکرد امروز، همهٔ محل‌ها</small><b class=bzsum id=bz_day>${bzDur(bzToday())}</b></div><table class=bzt><tr><th>محل<th>امروز<th>بازه</tr>${W.pl.map(x=>`<tr data-bz=pl data-id=${x.id}><td>${esc(x.n)}<td>${bzDur(bzDay(today,x.id))}<td><b>${bzDur(bzTotal(x.id,f,t))}</b></tr>`).join('')}</table></div>`
 :`<div class=card><div class=bzline><div><small>کارکرد امروز${o&&o.p==p?' · ورود '+fa(o.a):''}</small><b class=bzsum id=bz_day>${bzDur(bzToday())}</b></div><span class=bzbtns>${btn('undo','undo','واگرد',0,!BZU.length)}${btn('redo','redo','ازنو',0,!BZR.length)}${main}</span></div>
 <div class=bzline><button class=bztm data-bz=cdur data-k=${today}>${IS('clock')}<span>غیرکاری</span><b id=bz_tm>${bzHms(bzTm(today,p))}</b>${IS('pencil')}</button><span class=bzbtns>${btn('tm',run?'pause':'play',run?'توقف تایمر':'شروع تایمر',run)}${btn('tr','reset','صفر کردن تایمر')}</span></div></div>`;
-return tabs+head+`<div class=card><div class="bzline bzsumline"><button class="b bzrng" data-bz=range>${IS('cal')}<span>${dm(f)} تا ${dm(t)}</span></button><span><small>جمع </small><b class=bzsum>${bzDur(ids.reduce((q,i)=>q+bzTotal(i,f,t),0))}</b></span>${btn('csv','dl','خروجی Excel')}</div>
+return tabs+head+`<div class=card><div class="bzline bzsumline"><button class="b bzrng" data-bz=range>${IS('cal')}<span>${dm(f)} تا ${dm(t)}</span></button><button class="b bzb bznowb" data-bz=today>امروز</button><span><small>جمع </small><b class=bzsum>${bzDur(ids.reduce((q,i)=>q+bzTotal(i,f,t),0))}</b></span>${btn('csv','dl','خروجی Excel')}</div>
 <div class=bzscroll><table class=bzg><thead><tr><th>تاریخ<th>ورود<th>خروج<th>مدت<th>کارها و تجربه‌ها</tr></thead><tbody>${bzRows()}</tbody></table></div></div>`}
 /* جدول روزها: پیوسته به گذشته و آینده */
 var BZV={from:-45,to:45,key:null,off:0},BZU=[],BZR=[];
@@ -506,7 +518,7 @@ function bzRows(a=BZV.from,b=BZV.to){const W=bzW(),ids=bzIds(),today=K(new Date(
 h+=`<tr data-k=${k} class="${k==today?'bznow':''}${day.getDay()==5||mnHol(day)?' hol':''}"><td>${fa(j.m)}/${fa(j.d)}<td${all?'':' data-bz=cin'}>${first?fa(first):'<i>–</i>'}<td${all?'':' data-bz=cout'}>${last?fa(last):'<i>–</i>'}<td${all?'':' data-bz=cdur'} class="${mixed&&R.length?'nw':''}">${R.length?bzDur(mins):'<i>–</i>'}<td${all?'':' data-bz=cnote'} class=bznt><div>${att?IS('clip'):''}${txt?esc(txt):'<i>+</i>'}</div></tr>`}return h}
 function bzAfter(){const sc=document.querySelector('#main .bzscroll');if(!sc||V!='biz')return;const head=sc.querySelector('thead').offsetHeight,at=r=>r.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop,row=sc.querySelector(`tr[data-k="${BZV.key||K(new Date())}"]`);if(row)sc.scrollTop=at(row)-head+(BZV.key?BZV.off:0);
 sc.onscroll=()=>{const tb=sc.querySelector('tbody');if(sc.scrollTop<160&&BZV.from>-1500){const h=sc.scrollHeight;tb.insertAdjacentHTML('afterbegin',bzRows(BZV.from-30,BZV.from-1));BZV.from-=30;sc.scrollTop+=sc.scrollHeight-h}else if(sc.scrollHeight-sc.scrollTop-sc.clientHeight<160&&BZV.to<1500){tb.insertAdjacentHTML('beforeend',bzRows(BZV.to+1,BZV.to+30));BZV.to+=30}
-const edge=sc.getBoundingClientRect().top+head,r=[...tb.rows].find(x=>x.getBoundingClientRect().bottom>edge+1);if(r){BZV.key=r.dataset.k;BZV.off=Math.round(edge-r.getBoundingClientRect().top)}}}
+const edge=sc.getBoundingClientRect().top+head,r=[...tb.rows].find(x=>x.getBoundingClientRect().bottom>edge+1);if(r){BZV.key=r.dataset.k;BZV.off=Math.round(edge-r.getBoundingClientRect().top)}const tb2=document.querySelector('#main [data-bz=today]');if(tb2)tb2.classList.toggle('pri',BZV.key!=K(new Date())||BZV.off>12)}}
 /* هر تغییر قابل واگرد و ازنو است */
 const bzState=()=>JSON.stringify({lg:bzW().lg,tm:bzW().tm});
 function bzMut(fn){const s=bzState();fn(bzW());BZU.push(s);if(BZU.length>60)BZU.shift();BZR=[];save();render()}
@@ -521,7 +533,7 @@ function bzPlace(id){const W=bzW(),p=W.pl.find(x=>x.id==id),d=ov(`<div class="mc
 q('#bz_no').onclick=()=>d.remove();if(q('#bz_del'))q('#bz_del').onclick=()=>ask('این محل و همهٔ ثبت‌هایش حذف شود؟',()=>{W.pl=W.pl.filter(x=>x.id!=id);W.lg=W.lg.filter(x=>x.p!=id);d.remove();save();render()});
 q('#bz_ok').onclick=()=>{const v=q('#bz_nm').value.trim();if(!v)return toast('نام محل را بنویس');if(p)p.n=v;else{const n=uid();W.pl.push({id:n,n:v});W.cur=n}d.remove();save();render()}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bz]');if(!t)return;const W=bzW(),a=t.dataset.bz,o=W.lg.find(l=>!l.b),today=K(new Date()),k=t.dataset.k||(t.closest('tr')||{dataset:{}}).dataset.k,key=(k||today)+'|'+W.cur;
-if(a=='range')return bzRangeSheet();if(a=='newpl')return bzPlace();if(a=='undo')return bzHist(BZU,BZR);if(a=='redo')return bzHist(BZR,BZU);
+if(a=='today'){BZV.key=null;bzAfter();return}if(a=='range')return bzRangeSheet();if(a=='newpl')return bzPlace();if(a=='undo')return bzHist(BZU,BZR);if(a=='redo')return bzHist(BZR,BZU);
 if(a=='pl'){if(t.dataset.id==W.cur&&W.cur!='all')return bzPlace(W.cur);W.cur=t.dataset.id;BZV.key=null;save();return render()}
 if(a=='cin')return bzTime(k,'a');if(a=='cout')return bzTime(k,'b');if(a=='cnote')return bzOpenNote(k);
 if(a=='in'){if(!o){BZV.key=null;bzMut(W=>W.lg.push({id:uid(),d:today,p:W.cur,a:bzNow(),b:'',note:''}))}return}
@@ -1368,6 +1380,15 @@ const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.heigh
 function locOpen(a){const ll=a.lat+','+a.lon,web='https://www.openstreetmap.org/?mlat='+a.lat+'&mlon='+a.lon+'#map=17/'+a.lat+'/'+a.lon;
 menuBox(' '+ll+(a.acc?' (±'+fa(a.acc)+' متر)':''),[{l:'باز کردن در نقشه',f:()=>{if(FL)FL.openUrl({url:'geo:'+ll+'?q='+ll}).catch(()=>FL.openUrl({url:web}).catch(()=>{}));else window.open(web,'_blank','noopener')}},{l:'کپی مختصات',f:()=>copyTxt(ll)}])}
 /* ===== v1.5: بنر «بعدی‌ها»، جزئیات نوار زمان، گزارش روزبه‌روز، ویرایشگر تمام‌صفحهٔ یادداشت ===== */
+/* کارهای انجام‌شده/مانده/انجام‌نشده: فهرست به تفکیک روز، با امکان جبران */
+const WLN={dn:'انجام‌شده',rm:'مانده',ms:'انجام‌نشده'};
+function wlItems(a,b,kind,v){const t0=K(new Date()),out=[];for(let d=P(a);K(d)<=b;d=A(d,1)){const k=K(d),L=(v?vis(k,v):items(k)).filter(i=>kind=='dn'?i.done:!i.done&&(kind=='ms'?k<t0:k>=t0));if(L.length)out.push([k,L])}return out}
+function wlOpen(kind,a,b,v){const d=ov('<div class="mc wlc" style="width:min(440px,100%)"></div>'),box=d.querySelector('.wlc');
+const draw=()=>{const G=wlItems(a,b,kind,v),t0=K(new Date()),n=G.reduce((q,g)=>q+g[1].length,0);box.innerHTML=`<div class=wlh><b>${WLN[kind]} · ${fa(n)}</b><button class="b sm" data-wlx>بستن</button></div><div class=wlist>${G.map(([k,L])=>`<div class=wld>${esc(fmt(P(k)))}</div>${L.map(i=>`<div class="wlr${i.done?' dn':''}"><input type=checkbox data-wlc data-id="${i.id}" data-k=${k} data-rt="${i.rt||''}"${i.done?' checked':''}${i.rt&&k>t0?' disabled':''} aria-label="انجام شد"><span>${esc(i.title)}<small>${[i.time?fa(i.time):'',i.rt?'روتین':''].filter(Boolean).join(' · ')}</small></span>${kind=='ms'&&!i.rt?`<button class="b sm" data-wlm="${i.id}">به امروز</button>`:''}<button class="b sm" data-wlo="${i.id}" data-k=${k}>باز کردن</button></div>`).join('')}`).join('')||'<p class=hint>موردی نیست.</p>'}</div>`;icnLoad(box)};
+draw();
+box.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.hasAttribute('data-wlx'))return d.remove();if(t.dataset.wlo)return showItem(t.dataset.wlo,t.dataset.k);if(t.dataset.wlm){const x=S.tasks.find(y=>y.id==t.dataset.wlm);if(x){x.date=K(new Date());save();render();draw();toast('به امروز منتقل شد')}}};
+box.onchange=e=>{const t=e.target;if(!t.hasAttribute('data-wlc'))return;const i=t.dataset;if(i.rt)S.done[i.id+'@'+i.k]=t.checked?1:0;else{const x=S.tasks.find(y=>y.id==i.id);if(x)x.done=t.checked}t.closest('.wlr').classList.toggle('dn',t.checked);save();render()}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wl]');if(t)wlOpen(t.dataset.wl,t.dataset.a0,t.dataset.a1,t.dataset.wv||null)});
 function stR(a,b){let t=0,dn=0;const t0=K(new Date()),n=Math.min(400,Math.round((b-a)/864e5));for(let i=0;i<=n;i++){const k=K(A(a,i));if(k>=t0)continue;items(k).forEach(x=>{t++;if(x.done)dn++})}return{t,dn,ms:t-dn,rm:0,p:t?Math.round(dn/t*100):0}}
 function nextPr(){const pr=pray(new Date(),S.set),pv=S.set.pshow===false?[]:S.set.pv||PV0,prv=pr.map((p,i)=>[p[0],p[1],i]).filter(p=>pv.includes(p[2])&&p[1]<24).sort((a,b)=>a[1]-b[1]),n=new Date(),nm=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;return prv.find(p=>p[1]*60>nm)||null}
 function nextItems(nm){const L=items(K(new Date())).filter(i=>!i.done&&(toM(i.time)>=nm||toM(i.time)+(+i.dur||0)>nm));return{rt:L.find(i=>i.rt),tk:L.find(i=>!i.rt)}}
@@ -1894,7 +1915,7 @@ impData(x,async()=>{const mm=new Map();allBlk().forEach(n=>nAt(n).forEach(a=>mm.
 const UIK='flanner_ui',DK='flanner_draft';
 function uiSave(){try{localStorage.setItem(UIK,JSON.stringify({V,k:K(cur),NF,sy:window.scrollY,t:Date.now()}))}catch(e){}}
 ['visibilitychange','pagehide'].forEach(ev=>addEventListener(ev,()=>{if(ev!='visibilitychange'||document.visibilityState=='hidden')uiSave()}));setInterval(uiSave,15000);
-function uiRestore(){try{const u=JSON.parse(localStorage.getItem(UIK)||'null');if(u&&Date.now()-u.t<6*36e5&&TBS.includes(u.V)){V=u.V;if(u.k){const d=P(u.k);if(d&&!isNaN(d)){cur=d;cur.setHours(12)}}NF=u.NF&&fById(u.NF)?u.NF:null;window._rsy=u.sy||0}}catch(e){}}
+function uiRestore(){try{const u=JSON.parse(localStorage.getItem(UIK)||'null');if(u&&Date.now()-u.t<6*36e5&&VS[u.V]){V=u.V;if(u.k){const d=P(u.k);if(d&&!isNaN(d)){cur=d;cur.setHours(12)}}NF=u.NF&&fById(u.NF)?u.NF:null;window._rsy=u.sy||0}}catch(e){}}
 function uiScroll(){if(window._rsy){const y=window._rsy;window._rsy=0;setTimeout(()=>scrollTo(0,y),80)}}
 function draftRestore(){try{if(document.getElementById('lk'))return setTimeout(draftRestore,800);const d=JSON.parse(localStorage.getItem(DK)||'null');if(!d)return;if(d.id&&!S.notes.find(x=>x.id==d.id)){localStorage.removeItem(DK);return}nedit(d.id,d)}catch(e){}}
 /* ----- پیوست‌ها ----- */
